@@ -1,0 +1,228 @@
+/* Override App.css defaults for the EditTripPage */
+.main-content:has(.edit-trip-page) {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  width: 100vw;
+}
+
+.edit-trip-page {
+  display: grid;
+  grid-template-areas:
+    "header header"
+    "tabs tabs"
+    "sidebar map";
+  grid-template-columns: 280px 1fr; /* Slightly wider sidebar */
+  grid-template-rows: auto auto 1fr;
+  gap: 0;  /* Remove gap */
+  height: calc(100vh - 64px); /* Adjust based on your navbar height */
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  overflow: hidden; /* Prevent page scroll */
+  position: relative; /* Add this to create a new stacking context */
+  isolation: isolate; /* Creates a new stacking context */
+}
+
+.edit-trip-page h1 {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.edit-trip-form {
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #2196F3;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.cancel-button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 4px;
+  background-color: #f5f5f5;
+  color: #333;
+  cursor: pointer;
+}
+
+.save-button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+
+.cancel-button:hover {
+  background-color: #e0e0e0;
+}
+
+.save-button:hover {
+  background-color: #1976D2;
+}
+
+.map-section {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.locations-list {
+  margin-top: 1rem;
+}
+
+.location-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem;
+  margin-bottom: 0.25rem;
+  background: #f5f5f5;
+  border-radius: 4px;
+}
+
+.delete-button {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  background: #c82333;
+}
+
+.trip-header {
+  grid-area: header;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin: 0;  /* Remove margin */
+  min-height: 60px; /* Use min-height instead of fixed height */
+  z-index: 1000; /* Ensure header stays on top */
+  position: sticky; /* Make header stick to top */
+  top: 0;
+}
+
+.trip-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.trip-info span {
+  color: #666;
+}
+
+.trip-sidebar {
+  grid-area: sidebar;
+  background: white;
+  border-radius: 0; /* Remove border radius */
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+  height: calc(100vh - 140px); /* Adjusted height */
+  padding: 0.75rem;
+  margin: 0;
+  z-index: 998; /* Lower than tabs but above map */
+  position: relative;
+}
+
+.map-container {
+  grid-area: map;
+  height: calc(100vh - 140px); /* Match sidebar height */
+  background: white;
+  border-radius: 0; /* Remove border radius */
+  box-shadow: none;
+  overflow: hidden; /* Prevent map scroll */
+  z-index: 100; /* Lower than tabs but still positive */
+  margin: 0; /* Remove margin */
+  position: relative;
+}
+
+/* Add new tab styles */
+.tabs {
+  grid-area: tabs;
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  margin: 0; /* Remove margin */
+  position: sticky !important; /* Force sticky positioning */
+  top: 60px; /* Position just below header */
+  background: white;
+  border-bottom: 1px solid #eee;
+  z-index: 1200 !important; /* Increase z-index to be higher than map components */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.tab {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #666;
+  transition: all 0.2s;
+}
+
+.tab.active {
+  color: #2196F3;
+  border-bottom-color: #2196F3;
+}
+
+.edit-trip-main {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+
+/* Override any Leaflet styles that might affect z-index */
+.leaflet-container {
+  z-index: 0 !important; /* Force the map to have lowest z-index */
+}
+
+.leaflet-control-container {
+  z-index: 500 !important; /* Controls above map but below our UI */
+}

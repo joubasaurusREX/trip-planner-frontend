@@ -1,0 +1,282 @@
+.signup-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: #f5f7fa;
+}
+
+.signup-container {
+  display: flex;
+  flex-direction: row-reverse;
+  width: 100%;
+  max-width: 1000px;
+  min-height: 650px;
+  background-color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Left side with form */
+.signup-form-section {
+  flex: 1;
+  padding: 40px;
+  overflow-y: auto;
+}
+
+.signup-header {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.signup-header h1 {
+  color: #333;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.signup-header p {
+  color: #666;
+}
+
+/* Form styling */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  transition: border 0.3s ease;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #0077cc;
+}
+
+.form-group input.error {
+  border-color: #e74c3c;
+}
+
+.error-message {
+  color: #e74c3c;
+  font-size: 14px;
+  margin-top: 5px;
+  display: block;
+}
+
+.error-message.general {
+  background-color: #fdecea;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.password-hint {
+  font-size: 12px;
+  color: #666;
+  margin-top: 6px;
+  display: block;
+}
+
+.terms-agreement {
+  margin: 20px 0;
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+}
+
+.terms-agreement a {
+  color: #0077cc;
+  text-decoration: none;
+}
+
+.terms-agreement a:hover {
+  text-decoration: underline;
+}
+
+.signup-button {
+  width: 100%;
+  padding: 14px;
+  background-color: #0077cc;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-top: 10px;
+}
+
+.signup-button:hover {
+  background-color: #005fa3;
+}
+
+.signup-button:disabled {
+  background-color: #b3d7f2;
+  cursor: not-allowed;
+}
+
+/* Divider and social sign up */
+.signup-divider {
+  display: flex;
+  align-items: center;
+  margin: 25px 0;
+  color: #999;
+}
+
+.signup-divider::before,
+.signup-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: #ddd;
+}
+
+.signup-divider span {
+  padding: 0 15px;
+  font-size: 14px;
+}
+
+.social-signup {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.social-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  background-color: white;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.social-button i {
+  margin-right: 10px;
+  font-size: 18px;
+}
+
+.social-button.google {
+  color: #db4437;
+}
+
+.social-button.facebook {
+  color: #4267B2;
+}
+
+.social-button:hover {
+  background-color: #f5f7fa;
+}
+
+.login-prompt {
+  text-align: center;
+  color: #666;
+  margin-top: 20px;
+}
+
+.login-prompt a {
+  color: #0077cc;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-prompt a:hover {
+  text-decoration: underline;
+}
+
+/* Right side with image */
+.signup-image-section {
+  flex: 1;
+  position: relative;
+  background-image: url('https://via.placeholder.com/800x1200?text=Travel+Adventure');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.signup-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 119, 204, 0.8);
+  display: flex;
+  flex-direction: column;
+  padding: 40px;
+  color: white;
+}
+
+.signup-overlay h2 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+}
+
+.signup-overlay p {
+  font-size: 1.2rem;
+  margin-bottom: 40px;
+}
+
+.signup-features {
+  margin-top: auto;
+}
+
+.signup-feature-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.feature-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: white;
+  color: #0077cc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+  font-weight: bold;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .signup-container {
+    flex-direction: column;
+  }
+  
+  .signup-image-section {
+    display: none;
+  }
+  
+  .signup-form-section {
+    padding: 30px 20px;
+  }
+}
