@@ -64,9 +64,6 @@ function MyTripsPage() {
       {trips.length === 0 ? (
         <div className="empty-state">
           <p>No trips found. Start planning your next adventure!</p>
-          <Link to="/plan-trip" className="create-trip-button">
-            Plan Your First Trip
-          </Link>
         </div>
       ) : (
         <div className="trips-grid">

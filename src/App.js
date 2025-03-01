@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage/HomePage';
@@ -10,15 +10,17 @@ import ProfilePage from './pages/ProfilePage/ProfilePage';
 import LoginPage from './pages/LoginPage/LoginPage';
 import SignupPage from './pages/SignupPage/SignupPage';
 import EditTripPage from './pages/EditTripPage/EditTripPage';
+import AuthCallback from './components/AuthCallback/AuthCallback';
 import './App.css';
 
 function App() {
   return (
-    <Router>
+    <BrowserRouter>
       <div className="App">
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="*" element={
             <>
               <Navbar />
@@ -38,7 +40,7 @@ function App() {
           } />
         </Routes>
       </div>
-    </Router>
+    </BrowserRouter>
   );
 }
 

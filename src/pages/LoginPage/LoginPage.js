@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { loginUser } from '../../services/authService';
+import { supabase } from '../../services/supabaseClient';
 import './LoginPage.css';
 
 function LoginPage() {
@@ -72,6 +73,29 @@ function LoginPage() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`
+        }
+      });
+
+      if (error) throw error;
+
+      // The redirect will happen automatically
+    } catch (error) {
+      console.error('Google login failed:', error);
+      setErrors({
+        general: 'Failed to login with Google. Please try again.'
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="login-page">
       <div className="login-container">
@@ -137,7 +161,11 @@ function LoginPage() {
           </div>
           
           <div className="social-login">
-            <button className="social-button google">
+            <button 
+              className="social-button google"
+              onClick={handleGoogleLogin}
+              disabled={isLoading}
+            >
               <i className="fab fa-google"></i>
               Sign in with Google
             </button>
