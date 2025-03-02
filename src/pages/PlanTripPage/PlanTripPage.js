@@ -9,9 +9,9 @@ import './PlanTripPage.css';
 function PlanTripPage() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    Trip_name: '',
-    Start_Date: '',
-    End_Date: ''
+    trip_name: '',  // lowercase
+    start_date: '', // lowercase
+    end_date: ''    // lowercase
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../services/supabaseClient';
+import { deleteLocation } from '../../services/tripService';
 import TripMap from '../../components/Map/TripMap';
 import LocationsList from '../../components/LocationsList/LocationsList';
 import TripForm from '../../components/TripForm/TripForm';
@@ -12,9 +13,9 @@ function EditTripPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [tripData, setTripData] = useState({
-    trip_name: '',
-    start_date: '',
-    end_date: ''
+    trip_name: '',  // lowercase
+    start_date: '', // lowercase
+    end_date: ''    // lowercase
   });
   const [locations, setLocations] = useState([]);
   const [activeTab, setActiveTab] = useState('destinations');
@@ -96,17 +97,24 @@ function EditTripPage() {
     }]);
   };
 
-  const handleLocationDelete = async (locationId) => {
+  const handleLocationDelete = async (location, type) => {
     try {
-      const { error } = await supabase
-        .from('locations')
-        .delete()
-        .eq('location_id', locationId);
-
-      if (error) throw error;
-      setLocations(prev => prev.filter(loc => loc.location_id !== locationId));
+      if (type === 'uuid') {
+        // For server-saved locations with real UUIDs
+        await deleteLocation(tripId, location.location_id);
+        // Update locations after successful deletion
+        setLocations(prevLocations => 
+          prevLocations.filter(loc => loc.location_id !== location.location_id)
+        );
+      } else {
+        // For temporary locations not yet saved to server
+        setLocations(prevLocations => 
+          prevLocations.filter(loc => loc !== location)
+        );
+      }
     } catch (err) {
-      setError(err.message);
+      console.error('Error deleting location:', err);
+      alert('Failed to delete location: ' + err.message);
     }
   };
 
@@ -144,25 +152,15 @@ function EditTripPage() {
       </div>
 
       {activeTab === 'destinations' && (
-        <>
-          <div className="trip-sidebar">
-            <LocationsList
-              locations={locations}
-              onLocationDelete={handleLocationDelete}
-              onAddLocation={handleAddLocation} // Make sure this prop is passed
-            />
-          </div>
-          <div className="map-container">
-            <TripMap
-              locations={locations}
-              onLocationAdd={handleAddLocation}
-            />
-          </div>
-        </>
+        <TripDestinationsTab
+          locations={locations}
+          onLocationDelete={handleLocationDelete}
+          onAddLocation={handleAddLocation}
+        />
       )}
 
       {activeTab === 'details' && (
-        <TripForm
+        <TripDetailsTab
           tripData={tripData}
           onChange={handleChange}
           onSubmit={handleSubmit}
@@ -170,6 +168,34 @@ function EditTripPage() {
         />
       )}
     </div>
+  );
+}
+
+function TripDestinationsTab({ locations, onLocationDelete, onAddLocation }) {
+  return (
+    <>
+      <div className="trip-sidebar">
+        <LocationsList
+          locations={locations}
+          onLocationDelete={onLocationDelete}
+          onAddLocation={onAddLocation}
+        />
+      </div>
+      <div className="map-container">
+        <TripMap locations={locations} />
+      </div>
+    </>
+  );
+}
+
+function TripDetailsTab({ tripData, onChange, onSubmit, onCancel }) {
+  return (
+    <TripForm
+      tripData={tripData}
+      onChange={onChange}
+      onSubmit={onSubmit}
+      onCancel={onCancel}
+    />
   );
 }
 

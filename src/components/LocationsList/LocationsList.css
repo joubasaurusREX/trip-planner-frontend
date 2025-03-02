@@ -29,6 +29,21 @@
   background: #eee;
 }
 
+.location-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.location-address {
+  font-weight: 500;
+}
+
+.location-coordinates {
+  font-size: 0.8em;
+  color: #666;
+}
+
 .delete-button {
   padding: 0.5rem 1rem;
   background: #dc3545;
