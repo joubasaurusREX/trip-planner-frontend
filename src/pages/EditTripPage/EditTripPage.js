@@ -88,27 +88,12 @@ function EditTripPage() {
     }
   };
 
-  const handleAddLocation = async (latlng) => {
-    try {
-      const newLocation = {
-        trip_id: tripId,
-        location_name: 'New Location',
-        latitude: latlng.lat,
-        longitude: latlng.lng,
-        order_index: locations.length
-      };
-
-      const { data, error } = await supabase
-        .from('locations')
-        .insert([newLocation])
-        .select()
-        .single();
-
-      if (error) throw error;
-      setLocations([...locations, data]);
-    } catch (err) {
-      setError(err.message);
-    }
+  const handleAddLocation = (locationData) => {
+    // Add the new location to your state
+    setLocations(prevLocations => [...prevLocations, {
+      ...locationData,
+      location_id: Date.now() // temporary ID until saved to backend
+    }]);
   };
 
   const handleLocationDelete = async (locationId) => {
@@ -164,6 +149,7 @@ function EditTripPage() {
             <LocationsList
               locations={locations}
               onLocationDelete={handleLocationDelete}
+              onAddLocation={handleAddLocation} // Make sure this prop is passed
             />
           </div>
           <div className="map-container">

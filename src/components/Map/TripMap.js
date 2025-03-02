@@ -1,22 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
-import L from 'leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+import icon from 'leaflet/dist/images/marker-icon.png';
+import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import './TripMap.css';
 
-// Fix Leaflet default marker icon issue
-const defaultIcon = L.icon({
-  iconUrl: '/marker-icon.png',
-  iconRetinaUrl: '/marker-icon-2x.png',
-  shadowUrl: '/marker-shadow.png',
+// Fix default icon issue
+let DefaultIcon = L.icon({
+  iconUrl: icon,
+  shadowUrl: iconShadow,
   iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  tooltipAnchor: [16, -28],
-  shadowSize: [41, 41]
+  iconAnchor: [12, 41]
 });
-
-L.Marker.prototype.options.icon = defaultIcon;
+L.Marker.prototype.options.icon = DefaultIcon;
 
 function LocationMarker() {
   const [position, setPosition] = useState(null);
@@ -32,26 +29,16 @@ function LocationMarker() {
   return position === null ? null : (
     <Marker 
       position={position}
-      icon={L.icon({
-        iconUrl: '/my-location-marker.png', // You'll need to add this icon
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-      })}
+      icon={DefaultIcon}
     >
+      <Popup>You are here</Popup>
     </Marker>
   );
 }
 
-function MapClickHandler({ onLocationAdd }) {
-  useMapEvents({
-    click: (e) => {
-      onLocationAdd(e.latlng);
-    },
-  });
-  return null;
-}
+// Removed MapEvents component since the map should be view-only
 
-function TripMap({ locations, onLocationAdd }) {
+function TripMap({ locations = [] }) {
   const [center, setCenter] = useState([51.505, -0.09]); // Default to London
   const zoom = 13;
 
@@ -74,28 +61,27 @@ function TripMap({ locations, onLocationAdd }) {
 
   return (
     <div className="map-section">
+      <div className="map-header">
+        <h2>Trip Locations</h2>
+        <p>Map view of your trip destinations</p>
+      </div>
       <MapContainer 
         center={center} 
         zoom={zoom} 
-        style={{ height: '100%', width: '100%' }}
+        className="leaflet-container"
       >
-        {/* Map header with title and instructions */}
-        <div className="map-header">
-          <h2>Trip Locations</h2>
-          <p>Click on the map to add locations</p>
-        </div>
-
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
         <LocationMarker />
-        <MapClickHandler onLocationAdd={onLocationAdd} />
         {locations.map((location, index) => (
           <Marker
-            key={location.location_id}
+            key={location.location_id || index}
             position={[location.latitude, location.longitude]}
-          />
+          >
+            <Popup>{location.address || `Location ${index + 1}`}</Popup>
+          </Marker>
         ))}
       </MapContainer>
     </div>

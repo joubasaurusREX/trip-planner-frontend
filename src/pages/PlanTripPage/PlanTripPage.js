@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { createTrip, shareTrip } from '../../services/tripService';
 import TripForm from '../../components/TripForm/TripForm';
 import SharedUsers from '../../components/SharedUsers/SharedUsers';
+import TripMap from '../../components/Map/TripMap';
 import './PlanTripPage.css';
 
 function PlanTripPage() {
@@ -15,6 +16,7 @@ function PlanTripPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [sharedUsers, setSharedUsers] = useState([]);
+  const [locations, setLocations] = useState([]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -33,6 +35,13 @@ function PlanTripPage() {
 
   const handleRemoveUser = (emailToRemove) => {
     setSharedUsers(prev => prev.filter(email => email !== emailToRemove));
+  };
+
+  const handleLocationAdd = (newLocation) => {
+    setLocations(prevLocations => [...prevLocations, {
+      ...newLocation,
+      location_id: Date.now() // temporary ID until saved to backend
+    }]);
   };
 
   const handleSubmit = async (e) => {
@@ -84,6 +93,10 @@ function PlanTripPage() {
           </button>
         </form>
       </div>
+      <TripMap 
+        locations={locations}
+        onLocationAdd={handleLocationAdd}
+      />
     </div>
   );
 }

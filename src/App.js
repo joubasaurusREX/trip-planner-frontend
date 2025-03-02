@@ -11,36 +11,40 @@ import LoginPage from './pages/LoginPage/LoginPage';
 import SignupPage from './pages/SignupPage/SignupPage';
 import EditTripPage from './pages/EditTripPage/EditTripPage';
 import AuthCallback from './components/AuthCallback/AuthCallback';
+import { MapProvider } from './contexts/MapContext';
+import Map from './components/Map/TripMap';
 import './App.css';
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="App">
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
-          <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="*" element={
-            <>
-              <Navbar />
-              <main className={`main-content ${window.location.pathname.includes('/edit-trip/') ? 'edit-trip-main' : ''}`}>
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/explore" element={<ExplorePage />} />
-                  <Route path="/plan" element={<PlanTripPage />} />
-                  <Route path="/my-trips" element={<MyTripsPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/plan-trip" element={<PlanTripPage />} />
-                  <Route path="/edit-trip/:tripId" element={<EditTripPage />} />
-                </Routes>
-              </main>
-              <Footer />
-            </>
-          } />
-        </Routes>
-      </div>
-    </BrowserRouter>
+    <MapProvider>
+      <BrowserRouter>
+        <div className="App">
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="*" element={
+              <>
+                <Navbar />
+                <main className={`main-content ${window.location.pathname.includes('/edit-trip/') ? 'edit-trip-main' : ''}`}>
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/explore" element={<ExplorePage />} />
+                    <Route path="/plan" element={<PlanTripPage />} />
+                    <Route path="/my-trips" element={<MyTripsPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/plan-trip" element={<PlanTripPage />} />
+                    <Route path="/edit-trip/:tripId" element={<EditTripPage />} />
+                  </Routes>
+                </main>
+                <Footer />
+              </>
+            } />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </MapProvider>
   );
 }
 
