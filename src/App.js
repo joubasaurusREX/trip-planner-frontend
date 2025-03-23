@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import Footer from './components/Footer';
+import Footer from './components/Footer/Footer';
 import HomePage from './pages/HomePage/HomePage';
 import ExplorePage from './pages/ExplorePage/ExplorePage';
 import PlanTripPage from './pages/PlanTripPage/PlanTripPage';
@@ -12,7 +12,6 @@ import SignupPage from './pages/SignupPage/SignupPage';
 import EditTripPage from './pages/EditTripPage/EditTripPage';
 import AuthCallback from './components/AuthCallback/AuthCallback';
 import { MapProvider } from './contexts/MapContext';
-import Map from './components/Map/TripMap';
 import './App.css';
 
 function App() {

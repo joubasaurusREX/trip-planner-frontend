@@ -100,8 +100,27 @@ body > .modal-overlay,
   border-left: 4px solid #f44336;
 }
 
+/* Update the form group z-indexing to be consistent and properly layered */
 .form-group {
-  margin-bottom: 20px;
+  position: relative;
+  margin-bottom: 1.5rem;
+  z-index: 1; /* Default z-index */
+}
+
+/* Higher z-index for the active/focused form group */
+.form-group:focus-within {
+  z-index: 10; /* Much higher z-index when focused */
+}
+
+/* Set specific z-indices for different form groups to control stacking order */
+/* Country search should be above location search when active */
+form .form-group:nth-child(1) {
+  z-index: 3;
+}
+
+/* Location search should be below country search */
+form .form-group:nth-child(2) {
+  z-index: 2;
 }
 
 .form-group label {
@@ -131,22 +150,24 @@ body > .modal-overlay,
   cursor: not-allowed;
 }
 
+/* Update the location search container positioning */
 .location-search {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  width: 100%;
+  z-index: 1;
 }
 
+/* Ensure input fields are above other elements */
 .location-search input {
+  position: relative;
   width: 100%;
-  padding: 12px;
+  padding: 8px 12px;
   padding-right: 35px; /* Make room for loader */
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 14px;
   transition: all 0.3s ease;
-  position: relative;
-  z-index: 11; /* Keep input above suggestions but below modal */
+  z-index: 2;
 }
 
 .location-search input:focus {
@@ -155,16 +176,17 @@ body > .modal-overlay,
   box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
 }
 
+/* Style the suggestions lists with proper z-indexing */
 .suggestions-list {
   position: absolute;
-  top: calc(100% - 1px); /* Overlap with input border */
+  top: 100%;
   left: 0;
   right: 0;
-  z-index: 10;
+  z-index: 1000; /* High z-index to stay above input fields */
   margin: 0;
   padding: 0;
   list-style: none;
-  background-color: #fff;
+  background-color: white;
   border: 1px solid #ddd;
   border-top: none;
   border-radius: 0 0 4px 4px;
@@ -174,8 +196,9 @@ body > .modal-overlay,
   -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
 }
 
+/* Style suggestion items */
 .suggestions-list li {
-  padding: 10px 15px;
+  padding: 8px 12px;
   cursor: pointer;
   transition: background-color 0.2s;
   white-space: nowrap;
