@@ -17,24 +17,31 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: Website/trip-planner-frontend/package.json
+          # Removing cache for now to troubleshoot
+          # cache: 'npm'
+          # cache-dependency-path: Website/trip-planner-frontend/package.json
+          
+      - name: Debug directory structure
+        run: |
+          ls -la
+          ls -la Website || echo "Website directory not found"
+          ls -la Website/trip-planner-frontend || echo "trip-planner-frontend directory not found"
           
       - name: Install dependencies
         run: |
-          cd Website/trip-planner-frontend
+          cd Website/trip-planner-frontend || exit 1
           npm ci
           
       - name: Create production env file
         run: |
-          cd Website/trip-planner-frontend
+          cd Website/trip-planner-frontend || exit 1
           echo "REACT_APP_SUPABASE_URL=${{ secrets.SUPABASE_URL }}" > .env.production
           echo "REACT_APP_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> .env.production
           echo "REACT_APP_MAPBOX_TOKEN=${{ secrets.MAPBOX_TOKEN }}" >> .env.production
           
       - name: Build application
         run: |
-          cd Website/trip-planner-frontend
+          cd Website/trip-planner-frontend || exit 1
           npm run build
           
       - name: Setup SSH
@@ -46,6 +53,9 @@ jobs:
           
       - name: Deploy to VPS
         run: |
+          # Debug build directory
+          ls -la Website/trip-planner-frontend/build || echo "Build directory not found"
+          
           # Create deployment directory and setup nginx if needed
           ssh ubuntu@129.151.178.177 "sudo apt update && sudo apt install -y nginx && mkdir -p ~/trip-planner-app"
           
