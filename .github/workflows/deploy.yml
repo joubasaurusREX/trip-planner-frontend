@@ -1,0 +1,92 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:  # Allows manual triggering
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: Website/trip-planner-frontend/package.json
+          
+      - name: Install dependencies
+        run: |
+          cd Website/trip-planner-frontend
+          npm ci
+          
+      - name: Create production env file
+        run: |
+          cd Website/trip-planner-frontend
+          echo "REACT_APP_SUPABASE_URL=${{ secrets.SUPABASE_URL }}" > .env.production
+          echo "REACT_APP_SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> .env.production
+          echo "REACT_APP_MAPBOX_TOKEN=${{ secrets.MAPBOX_TOKEN }}" >> .env.production
+          
+      - name: Build application
+        run: |
+          cd Website/trip-planner-frontend
+          npm run build
+          
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H 129.151.178.177 >> ~/.ssh/known_hosts
+          
+      - name: Deploy to VPS
+        run: |
+          # Create deployment directory and setup nginx if needed
+          ssh ubuntu@129.151.178.177 "sudo apt update && sudo apt install -y nginx && mkdir -p ~/trip-planner-app"
+          
+          # Transfer build files
+          rsync -avz --delete Website/trip-planner-frontend/build/ ubuntu@129.151.178.177:~/trip-planner-app/
+          
+          # Set up Nginx config if it doesn't exist
+          ssh ubuntu@129.151.178.177 "
+            if [ ! -f /etc/nginx/sites-available/trip-planner ]; then
+              echo 'server {
+                listen 80;
+                server_name 129.151.178.177;
+                
+                # Enable gzip compression for better performance
+                gzip on;
+                gzip_vary on;
+                gzip_min_length 1000;
+                gzip_proxied expired no-cache no-store private auth;
+                gzip_types text/plain text/css application/json application/javascript application/x-javascript text/xml application/xml application/xml+rss text/javascript;
+                
+                # Set cache headers for static assets
+                location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg)$ {
+                  expires 30d;
+                  add_header Cache-Control \"public, no-transform\";
+                }
+                
+                root /home/ubuntu/trip-planner-app;
+                index index.html;
+                
+                location / {
+                  try_files \$uri \$uri/ /index.html;
+                }
+              }' | sudo tee /etc/nginx/sites-available/trip-planner
+              
+              sudo ln -sf /etc/nginx/sites-available/trip-planner /etc/nginx/sites-enabled/
+              sudo rm -f /etc/nginx/sites-enabled/default
+            fi
+            
+            # Copy files to web root
+            sudo cp -r ~/trip-planner-app/* /var/www/html/
+            
+            # Test nginx config and restart
+            sudo nginx -t && sudo systemctl restart nginx
+          "
