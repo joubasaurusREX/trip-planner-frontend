@@ -96,3 +96,20 @@ export const shareTrip = async (tripId, userEmail) => {
     throw new Error('Failed to share trip: ' + sharingError.message);
   }
 };
+
+/**
+ * Deletes a location from a trip
+ * @param {string} tripId - The ID of the trip
+ * @param {string} locationId - The ID of the location to delete
+ * @returns {Promise<boolean>} True if the location was deleted
+ */
+export const deleteLocation = async (tripId, locationId) => {
+  const { error } = await supabase
+    .from('locations')
+    .delete()
+    .eq('location_id', locationId)
+    .eq('trip_id', tripId);
+    
+  if (error) throw error;
+  return true;
+};

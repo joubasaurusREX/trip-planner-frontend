@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { loginUser } from '../../services/authService';
-import { supabase } from '../../services/supabaseClient';
+import { useAuth } from '../../contexts/AuthContext';
 import './LoginPage.css';
 
 function LoginPage() {
@@ -10,8 +9,8 @@ function LoginPage() {
     password: '',
   });
   const [errors, setErrors] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { login, signInWithGoogle, loading } = useAuth();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,11 +49,9 @@ function LoginPage() {
     e.preventDefault();
     
     if (validateForm()) {
-      setIsLoading(true);
-      
       try {
-        // Call the login service function
-        const data = await loginUser(formData.email, formData.password);
+        // Call the login method from auth context
+        const data = await login(formData.email, formData.password);
         
         // Store the session token and user data
         localStorage.setItem('token', data.session.access_token);
@@ -67,32 +64,21 @@ function LoginPage() {
         setErrors({
           general: error.message || 'Invalid email or password. Please try again.'
         });
-      } finally {
-        setIsLoading(false);
       }
     }
   };
 
   const handleGoogleLogin = async () => {
     try {
-      setIsLoading(true);
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`
-        }
+      await signInWithGoogle({
+        redirectTo: `${window.location.origin}/auth/callback`
       });
-
-      if (error) throw error;
-
       // The redirect will happen automatically
     } catch (error) {
       console.error('Google login failed:', error);
       setErrors({
         general: 'Failed to login with Google. Please try again.'
       });
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -150,9 +136,9 @@ function LoginPage() {
             <button 
               type="submit" 
               className="login-button" 
-              disabled={isLoading}
+              disabled={loading}
             >
-              {isLoading ? 'Signing in...' : 'Sign In'}
+              {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
           
@@ -164,7 +150,7 @@ function LoginPage() {
             <button 
               className="social-button google"
               onClick={handleGoogleLogin}
-              disabled={isLoading}
+              disabled={loading}
             >
               <i className="fab fa-google"></i>
               Sign in with Google

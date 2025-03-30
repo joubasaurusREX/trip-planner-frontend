@@ -1,27 +1,9 @@
-/* Override App.css defaults for the EditTripPage */
-.main-content:has(.edit-trip-page) {
-  padding: 0;
-  margin: 0;
-  max-width: none;
-  width: 100vw;
-}
-
 .edit-trip-page {
-  display: grid;
-  grid-template-areas:
-    "header header"
-    "tabs tabs"
-    "sidebar map";
-  grid-template-columns: 280px 1fr; /* Slightly wider sidebar */
-  grid-template-rows: auto auto 1fr;
-  gap: 0;  /* Remove gap */
-  height: calc(100vh - 64px); /* Adjust based on your navbar height */
-  padding: 0;
-  margin: 0;
-  max-width: none;
-  overflow: hidden; /* Prevent page scroll */
-  position: relative; /* Add this to create a new stacking context */
-  isolation: isolate; /* Creates a new stacking context */
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 .edit-trip-page h1 {
@@ -131,18 +113,10 @@
 }
 
 .trip-header {
-  grid-area: header;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem;
-  background: white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  margin: 0;  /* Remove margin */
-  min-height: 60px; /* Use min-height instead of fixed height */
-  z-index: 1000; /* Ensure header stays on top */
-  position: sticky; /* Make header stick to top */
-  top: 0;
+  padding: 1rem;
+  background-color: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  z-index: 1;
 }
 
 .trip-info {
@@ -155,44 +129,35 @@
   color: #666;
 }
 
+/* Update the trip sidebar to be full width below map */
 .trip-sidebar {
-  grid-area: sidebar;
-  background: white;
-  border-radius: 0; /* Remove border radius */
-  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
-  overflow-y: auto;
-  height: calc(100vh - 140px); /* Adjusted height */
-  padding: 0.75rem;
-  margin: 0;
-  z-index: 998; /* Lower than tabs but above map */
-  position: relative;
+  width: 100%;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
 }
 
 .map-container {
-  grid-area: map;
-  height: calc(100vh - 140px); /* Match sidebar height */
-  background: white;
-  border-radius: 0; /* Remove border radius */
-  box-shadow: none;
-  overflow: hidden; /* Prevent map scroll */
-  z-index: 100; /* Lower than tabs but still positive */
-  margin: 0; /* Remove margin */
+  flex: 1;
   position: relative;
+  height: 100%;
+  overflow: hidden;
+  width: 100%;
+  min-height: 500px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+  background-color: white;
+  height: 500px;
 }
 
 /* Add new tab styles */
 .tabs {
-  grid-area: tabs;
-  display: flex;
-  gap: 1rem;
-  padding: 0.5rem 1rem;
-  margin: 0; /* Remove margin */
-  position: sticky !important; /* Force sticky positioning */
-  top: 60px; /* Position just below header */
-  background: white;
-  border-bottom: 1px solid #eee;
-  z-index: 1200 !important; /* Increase z-index to be higher than map components */
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  z-index: 1;
 }
 
 .tab {
@@ -221,8 +186,44 @@
 /* Override any Leaflet styles that might affect z-index */
 .leaflet-container {
   z-index: 0 !important; /* Force the map to have lowest z-index */
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  height: 100%;
 }
 
 .leaflet-control-container {
   z-index: 500 !important; /* Controls above map but below our UI */
+}
+
+/* Update the destinations container to use column layout */
+.destinations-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  gap: 2rem;
+}
+
+/* Keep existing styles and add responsive design */
+@media (max-width: 768px) {
+  .destinations-container {
+    padding: 1rem;
+  }
+
+  .map-container {
+    height: 400px;
+  }
+
+  .trip-sidebar {
+    padding: 1rem;
+  }
+}
+
+/* Add this to ensure all content stays within bounds */
+* {
+  box-sizing: border-box;
 }

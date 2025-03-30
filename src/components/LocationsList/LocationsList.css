@@ -29,6 +29,21 @@
   background: #eee;
 }
 
+.location-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.location-address {
+  font-weight: 500;
+}
+
+.location-coordinates {
+  font-size: 0.8em;
+  color: #666;
+}
+
 .delete-button {
   padding: 0.5rem 1rem;
   background: #dc3545;
@@ -41,4 +56,25 @@
 
 .delete-button:hover {
   background: #c82333;
+}
+
+.add-location-button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 15px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.add-location-button:hover {
+  background-color: #45a049;
+}
+
+.add-location-button:active {
+  transform: scale(0.98);
 }
