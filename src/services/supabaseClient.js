@@ -16,9 +16,9 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true, // Important for OAuth callbacks
-    flowType: 'pkce', // More secure flow type for OAuth
-    debug: process.env.NODE_ENV === 'development',
     storage: {
+      // Supabase handles persistence internally
+      // You can customize where it stores data if needed
       getItem: (key) => {
         const value = localStorage.getItem(key);
         logger.info(COMPONENT_NAME, `Storage: Retrieved ${key}`, { 

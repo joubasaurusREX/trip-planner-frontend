@@ -93,58 +93,35 @@ export const AuthProvider = ({ authService = null, children }) => {
 
   // Initialize auth and set up listener
   useEffect(() => {
-    const initializeAuth = async () => {
-      try {
-        logger.info(COMPONENT_NAME, 'Initializing authentication');
-        const user = await auth.getCurrentUser();
-        logger.info(COMPONENT_NAME, 'Auth initialization complete', {
-          userFound: !!user,
-          userId: user?.id
-        });
-        setUser(user);
-      } catch (error) {
-        logger.error(COMPONENT_NAME, 'Error initializing auth:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     // Set up auth state listener
-    logger.info(COMPONENT_NAME, 'Setting up auth state listener');
     const { data: authListener } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         logger.info(COMPONENT_NAME, 'Auth state changed', { event });
         
         if (event === 'SIGNED_IN' && session) {
-          const { user } = session;
-          logger.info(COMPONENT_NAME, 'User signed in', {
-            userId: user?.id,
-            email: user?.email
-          });
-          setUser(user);
-        } else if (event === 'SIGNED_OUT') {
-          logger.info(COMPONENT_NAME, 'User signed out');
-          setUser(null);
-        } else if (event === 'USER_UPDATED' && session) {
-          logger.info(COMPONENT_NAME, 'User updated');
           setUser(session.user);
-        } else {
-          logger.info(COMPONENT_NAME, `Auth event: ${event}`, {
-            hasSession: !!session
-          });
+          // No need to manually store tokens, Supabase handles it
+        } else if (event === 'SIGNED_OUT') {
+          setUser(null);
+          // No need to manually clear tokens
         }
         setLoading(false);
       }
     );
 
-    initializeAuth();
-
-    // Clean up subscription
-    return () => {
-      logger.info(COMPONENT_NAME, 'Cleaning up auth listeners');
-      if (authListener && authListener.subscription) {
-        authListener.subscription.unsubscribe();
+    // Initial session check
+    const checkSession = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        setUser(data.session.user);
       }
+      setLoading(false);
+    };
+
+    checkSession();
+
+    return () => {
+      if (authListener) authListener.subscription.unsubscribe();
     };
   }, []);
 
