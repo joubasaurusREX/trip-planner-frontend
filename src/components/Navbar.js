@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import './Navbar.css';
 
 function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState(null);
+  const navigate = useNavigate();
   
   useEffect(() => {
     // Check if user is logged in when component mounts
@@ -22,12 +23,11 @@ function Navbar() {
   }, []);
   
   const handleLogout = () => {
-    // Clear local storage
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setIsLoggedIn(false);
     setUser(null);
-    // You could add a redirect to home page here if needed
+    navigate('/');
   };
 
   return (
