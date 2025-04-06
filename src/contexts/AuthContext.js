@@ -1,8 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../services/supabaseClient';
+import logger from '../utils/logger';
 
 // Create Auth Context
 export const AuthContext = createContext();
+const COMPONENT_NAME = 'AuthContext';
 
 // Auth Provider Component with DI
 export const AuthProvider = ({ authService = null, children }) => {
@@ -93,25 +95,43 @@ export const AuthProvider = ({ authService = null, children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       try {
+        logger.info(COMPONENT_NAME, 'Initializing authentication');
         const user = await auth.getCurrentUser();
+        logger.info(COMPONENT_NAME, 'Auth initialization complete', {
+          userFound: !!user,
+          userId: user?.id
+        });
         setUser(user);
       } catch (error) {
-        console.error('Error initializing auth:', error);
+        logger.error(COMPONENT_NAME, 'Error initializing auth:', error);
       } finally {
         setLoading(false);
       }
     };
 
     // Set up auth state listener
+    logger.info(COMPONENT_NAME, 'Setting up auth state listener');
     const { data: authListener } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        logger.info(COMPONENT_NAME, 'Auth state changed', { event });
+        
         if (event === 'SIGNED_IN' && session) {
           const { user } = session;
+          logger.info(COMPONENT_NAME, 'User signed in', {
+            userId: user?.id,
+            email: user?.email
+          });
           setUser(user);
         } else if (event === 'SIGNED_OUT') {
+          logger.info(COMPONENT_NAME, 'User signed out');
           setUser(null);
         } else if (event === 'USER_UPDATED' && session) {
+          logger.info(COMPONENT_NAME, 'User updated');
           setUser(session.user);
+        } else {
+          logger.info(COMPONENT_NAME, `Auth event: ${event}`, {
+            hasSession: !!session
+          });
         }
         setLoading(false);
       }
@@ -121,6 +141,7 @@ export const AuthProvider = ({ authService = null, children }) => {
 
     // Clean up subscription
     return () => {
+      logger.info(COMPONENT_NAME, 'Cleaning up auth listeners');
       if (authListener && authListener.subscription) {
         authListener.subscription.unsubscribe();
       }
@@ -130,11 +151,16 @@ export const AuthProvider = ({ authService = null, children }) => {
   // Wrap auth service methods with state management
   const login = async (email, password) => {
     try {
+      logger.info(COMPONENT_NAME, 'Attempting email login', { email });
       setLoading(true);
       const data = await auth.loginUser(email, password);
+      logger.info(COMPONENT_NAME, 'Login successful', {
+        userId: data.user?.id
+      });
       setUser(data.user);
       return data;
     } catch (error) {
+      logger.error(COMPONENT_NAME, 'Login failed', error);
       throw error;
     } finally {
       setLoading(false);
@@ -184,16 +210,27 @@ export const AuthProvider = ({ authService = null, children }) => {
 
   const signInWithGoogle = async (options = {}) => {
     try {
+      logger.info(COMPONENT_NAME, 'Starting Google OAuth sign-in process');
       setLoading(true);
       
       // Ensure the redirectTo is using the auth callback route
+      const redirectTo = `${window.location.origin}/auth/callback`;
+      logger.info(COMPONENT_NAME, 'Setting redirect URL', { redirectTo });
+      
       const redirectOptions = {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo,
         ...options
       };
       
-      return await auth.signInWithOAuth('google', redirectOptions);
+      const result = await auth.signInWithOAuth('google', redirectOptions);
+      logger.info(COMPONENT_NAME, 'OAuth sign-in initiated', {
+        provider: 'google',
+        hasUrl: !!result?.url
+      });
+      
+      return result;
     } catch (error) {
+      logger.error(COMPONENT_NAME, 'Google sign-in failed:', error);
       throw error;
     } finally {
       setLoading(false);
@@ -217,6 +254,7 @@ export const AuthProvider = ({ authService = null, children }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
+    logger.error(COMPONENT_NAME, 'useAuth must be used within an AuthProvider');
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;

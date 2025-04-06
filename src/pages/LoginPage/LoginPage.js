@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import logger from '../../utils/logger';
 import './LoginPage.css';
+
+const COMPONENT_NAME = 'LoginPage';
 
 function LoginPage() {
   const [formData, setFormData] = useState({
@@ -11,6 +14,8 @@ function LoginPage() {
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
   const { login, signInWithGoogle, loading } = useAuth();
+
+  logger.info(COMPONENT_NAME, 'LoginPage rendered');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -70,17 +75,22 @@ function LoginPage() {
 
   const handleGoogleLogin = async () => {
     try {
-      console.log('Starting Google login process...');
+      logger.info(COMPONENT_NAME, 'Starting Google login process...');
       
       // Clear any previous errors
       setErrors({});
       
       const result = await signInWithGoogle();
-      console.log('Google sign-in initiated:', result);
+      logger.info(COMPONENT_NAME, 'Google sign-in initiated, got result:', {
+        hasUrl: !!result?.url,
+        url: result?.url ? `${result.url.substring(0, 30)}...` : null
+      });
       
       // The OAuth flow should handle the redirect automatically
+      // Vercel logs should show this message before redirect
+      logger.info(COMPONENT_NAME, 'Awaiting redirect to OAuth provider');
     } catch (error) {
-      console.error('Google login failed:', error);
+      logger.error(COMPONENT_NAME, 'Google login failed:', error);
       setErrors({
         general: 'Failed to login with Google: ' + (error.message || 'Unknown error')
       });
@@ -90,6 +100,14 @@ function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-container">
+        <div style={{display: 'none'}} data-testid="browser-info">
+          {logger.info(COMPONENT_NAME, 'Browser info', {
+            userAgent: navigator.userAgent,
+            language: navigator.language,
+            platform: navigator.platform,
+            vendor: navigator.vendor
+          })}
+        </div>
         <div className="login-image-section">
           <div className="login-overlay">
             <h2>Explore the World</h2>
