@@ -185,8 +185,14 @@ export const AuthProvider = ({ authService = null, children }) => {
   const signInWithGoogle = async (options = {}) => {
     try {
       setLoading(true);
-      return await auth.signInWithOAuth('google', options);
-      // The redirect will happen automatically
+      
+      // Ensure the redirectTo is using the auth callback route
+      const redirectOptions = {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        ...options
+      };
+      
+      return await auth.signInWithOAuth('google', redirectOptions);
     } catch (error) {
       throw error;
     } finally {
