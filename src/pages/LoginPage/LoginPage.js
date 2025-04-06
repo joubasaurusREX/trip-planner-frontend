@@ -70,14 +70,19 @@ function LoginPage() {
 
   const handleGoogleLogin = async () => {
     try {
-      await signInWithGoogle({
-        redirectTo: `${window.location.origin}/auth/callback`
-      });
-      // The redirect will happen automatically
+      console.log('Starting Google login process...');
+      
+      // Clear any previous errors
+      setErrors({});
+      
+      const result = await signInWithGoogle();
+      console.log('Google sign-in initiated:', result);
+      
+      // The OAuth flow should handle the redirect automatically
     } catch (error) {
       console.error('Google login failed:', error);
       setErrors({
-        general: 'Failed to login with Google. Please try again.'
+        general: 'Failed to login with Google: ' + (error.message || 'Unknown error')
       });
     }
   };
