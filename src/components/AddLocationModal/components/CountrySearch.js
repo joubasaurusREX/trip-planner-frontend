@@ -10,11 +10,17 @@ export const CountrySearch = ({
 }) => {
   const [countrySuggestions, setCountrySuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectionMade, setSelectionMade] = useState(false); // Track when selection is made
   const countryInputRef = useRef(null);
   const countrySuggestionsRef = useRef(null);
   
   // Fetch country suggestions based on search input
   useEffect(() => {
+    // Skip API call if a selection was just made
+    if (selectionMade) {
+      return;
+    }
+
     const fetchCountrySuggestions = async () => {
       if (!countrySearch || countrySearch.length < 2) {
         setCountrySuggestions([]);
@@ -46,7 +52,7 @@ export const CountrySearch = ({
 
     const timeoutId = setTimeout(fetchCountrySuggestions, 300);
     return () => clearTimeout(timeoutId);
-  }, [countrySearch, MAPBOX_ACCESS_TOKEN]);
+  }, [countrySearch, MAPBOX_ACCESS_TOKEN, selectionMade]);
   
   // Handle clicks outside to close suggestions
   useEffect(() => {
@@ -65,6 +71,7 @@ export const CountrySearch = ({
   const handleCountrySelection = (suggestion) => {
     onCountrySelect(suggestion);
     setCountrySuggestions([]);
+    setSelectionMade(true); // Indicate a selection was made
     
     // Force focus away from the input to prevent re-opening
     if (countryInputRef.current) {
@@ -72,12 +79,22 @@ export const CountrySearch = ({
     }
   };
   
-  // Add an effect to ensure suggestions stay cleared after a selection
-  useEffect(() => {
+  // Reset selectionMade flag when user starts typing again
+  const handleInputChange = (e) => {
+    const value = e.target.value;
+    setCountrySearch(value);
+    setSelectedCountry(null);
+    if (selectionMade) {
+      setSelectionMade(false);
+    }
+  };
+  
+  // Clear suggestions when clicking directly into the input field after a selection
+  const handleInputFocus = () => {
     if (selectedCountry) {
       setCountrySuggestions([]);
     }
-  }, [selectedCountry]);
+  };
   
   return (
     <div className="form-group">
@@ -89,20 +106,21 @@ export const CountrySearch = ({
           type="text"
           placeholder="Search for a country"
           value={countrySearch}
-          onChange={(e) => {
-            setCountrySearch(e.target.value);
-            setSelectedCountry(null);
-          }}
+          onChange={handleInputChange}
+          onFocus={handleInputFocus}
           autoComplete="off"
           onBlur={() => {
+            // Add a delay to allow click events on suggestions to fire first
             setTimeout(() => {
-              setCountrySuggestions([]);
+              if (!selectionMade) {
+                setCountrySuggestions([]);
+              }
             }, 200);
           }}
         />
         {isLoading && <div className="search-loader"></div>}
         
-        {countrySuggestions.length > 0 && (
+        {countrySuggestions.length > 0 && !selectionMade && (
           <ul 
             className="suggestions-list" 
             ref={countrySuggestionsRef}
