@@ -13,16 +13,26 @@
   border-bottom: 1px solid #eee;
 }
 
+.locations-list.dragging-over {
+  background-color: #f0f0f0; /* Light grey background when dragging over drop zone */
+}
+
 .location-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 1rem;
-  margin-bottom: 0.5rem;
-  background: #f5f5f5;
+  margin-bottom: 8px; /* Add some space */
+  background-color: #fff; /* Default background */
   border-radius: 4px;
   transition: background-color 0.2s;
-  border-bottom: 1px solid #eee;
+  border: 1px solid #ddd; /* Add border for clarity */
+  user-select: none; /* Prevent text selection while dragging */
+}
+
+.location-item.dragging {
+  background-color: #e0f7fa; /* Light blue background when dragging */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add shadow when dragging */
 }
 
 .location-item:hover {
@@ -31,8 +41,28 @@
 
 .location-info {
   display: flex;
-  flex-direction: column;
+  flex-direction: row; /* Align number and details horizontally */
+  align-items: center; /* Center items vertically */
   flex: 1;
+}
+
+.location-number {
+  font-weight: bold;
+  margin-right: 10px;
+  color: #888;
+  min-width: 20px; /* Ensure space for number */
+  text-align: right;
+}
+
+.location-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.location-details h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .location-address {
@@ -42,6 +72,13 @@
 .location-coordinates {
   font-size: 0.8em;
   color: #666;
+  margin-top: 2px;
+}
+
+.no-locations {
+  text-align: center;
+  padding: 20px;
+  color: #777;
 }
 
 .delete-button {
