@@ -46,6 +46,8 @@ function TabNavigation({ activeTab, onTabChange }) {
 
 // Trip Destinations Tab
 function TripDestinationsTab({ locations, onLocationDelete, onAddLocation }) {
+  const mapboxToken = process.env.REACT_APP_MAPBOX_TOKEN;
+
   console.log("Rendering TripDestinationsTab with locations:", locations);
   
   return (
@@ -57,8 +59,8 @@ function TripDestinationsTab({ locations, onLocationDelete, onAddLocation }) {
           onAddLocation={onAddLocation}
         />
       </div>
-      <div className="map-container">
-        <TripMap locations={locations} />
+      <div className="map-container"> {/* Ensure container has height */}
+        <TripMap locations={locations} mapboxAccessToken={mapboxToken} />
       </div>
     </>
   );

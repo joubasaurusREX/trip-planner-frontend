@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker as LeafletMarker, Popup, useMap } from 'react-leaflet';
+import React, { useState, useEffect, useMemo } from 'react';
+import { MapContainer, TileLayer, Marker as LeafletMarker, Popup, useMap, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import './TripMap.css';
+import logger from '../../utils/logger';
+import polylineUtil from '@mapbox/polyline';
 
 // Fix default icon issue
 let DefaultIcon = L.icon({
@@ -36,87 +38,19 @@ function LocationMarker() {
   );
 }
 
-// Component to handle map bounds based on markers
-function MapBoundsHandler({ locations }) {
-  const map = useMap();
-  
-  useEffect(() => {
-    if (locations && locations.length > 0) {
-      console.log("Setting map bounds based on locations:", locations);
-      
-      try {
-        // Create an array of valid points
-        const validLocations = locations.filter(loc => {
-          // Make sure latitude and longitude values are available
-          if (loc.latitude !== undefined && loc.longitude !== undefined) {
-            return true;
-          }
-          if (loc.coordinates && loc.coordinates.length === 2) {
-            return true;
-          }
-          return false;
-        });
-        
-        if (validLocations.length > 0) {
-          // Create bounds
-          const bounds = L.latLngBounds();
-          
-          validLocations.forEach(loc => {
-            // Check different possible formats for coordinates
-            let lat, lng;
-            
-            if (loc.latitude !== undefined && loc.longitude !== undefined) {
-              lat = loc.latitude;
-              lng = loc.longitude;
-            } else if (loc.coordinates && loc.coordinates.length === 2) {
-              // Handle different coordinate order formats
-              // Mapbox: [longitude, latitude]
-              // Leaflet: [latitude, longitude]
-              if (Math.abs(loc.coordinates[0]) <= 90) {
-                // If first value is in latitude range (-90 to 90)
-                lat = loc.coordinates[0];
-                lng = loc.coordinates[1];
-              } else {
-                // Otherwise assume [longitude, latitude] format
-                lat = loc.coordinates[1]; 
-                lng = loc.coordinates[0];
-              }
-            }
-            
-            if (lat !== undefined && lng !== undefined) {
-              bounds.extend([lat, lng]);
-            }
-          });
-          
-          if (bounds.isValid()) {
-            map.fitBounds(bounds, { padding: [50, 50] });
-          }
-        }
-      } catch (error) {
-        console.error("Error setting map bounds:", error);
-      }
-    }
-  }, [locations, map]);
-  
-  return null;
-}
-
 const Marker = ({ location }) => {
   console.log("Rendering marker for location:", location);
   
-  // Check if location has valid coordinates
   if (!location || 
       (!location.coordinates && (location.latitude === undefined || location.longitude === undefined))) {
     console.warn("Invalid location data for marker:", location);
     return null;
   }
 
-  // Determine position based on available data
   let position;
   if (location.latitude !== undefined && location.longitude !== undefined) {
     position = [location.latitude, location.longitude];
   } else if (location.coordinates) {
-    // Leaflet expects [latitude, longitude] but Mapbox returns [longitude, latitude]
     position = [location.coordinates[1], location.coordinates[0]];
   }
   
@@ -135,67 +69,113 @@ const Marker = ({ location }) => {
   );
 };
 
-function TripMap({ locations = [] }) {
-  console.log("TripMap received locations:", locations);
-  
-  const [center, setCenter] = useState([51.505, -0.09]); // Default to London
+const COMPONENT_NAME = 'TripMap';
+
+const getLatLng = (location) => {
+  if (location.latitude !== undefined && location.longitude !== undefined) {
+    return [location.latitude, location.longitude];
+  } else if (location.coordinates && location.coordinates.length === 2) {
+    return [location.coordinates[1], location.coordinates[0]];
+  }
+  return null;
+};
+
+function ManualRouteLayer({ locations, mapboxAccessToken }) {
+  const map = useMap();
+  const [routeCoordinates, setRouteCoordinates] = useState([]);
+  const [isRouteLoading, setIsRouteLoading] = useState(false);
+  const [routeError, setRouteError] = useState(null);
+
+  useEffect(() => {
+    setRouteCoordinates([]);
+    setRouteError(null);
+    if (!mapboxAccessToken || !locations || locations.length < 2) return;
+    const validWaypoints = locations.map(getLatLng).filter(pos => pos !== null);
+    if (validWaypoints.length < 2) return;
+    const waypointsString = validWaypoints.map(pos => `${pos[1]},${pos[0]}`).join(';');
+    const apiUrl = `https://api.mapbox.com/directions/v5/mapbox/driving/${waypointsString}?geometries=polyline6&overview=full&access_token=${mapboxAccessToken}`;
+    setIsRouteLoading(true);
+    logger.info(COMPONENT_NAME, 'Fetching route from Mapbox API...');
+    fetch(apiUrl)
+      .then(response => response.ok ? response.json() : response.json().then(err => { throw new Error(err.message || `HTTP error ${response.status}`) }))
+      .then(data => {
+        if (data.routes && data.routes.length > 0) {
+          const geometry = data.routes[0].geometry;
+          const decodedCoords = polylineUtil.decode(geometry, 6);
+          logger.info(COMPONENT_NAME, `Route found, ${decodedCoords.length} points.`);
+          setRouteCoordinates(decodedCoords);
+        } else {
+          setRouteError('No route found.');
+        }
+      })
+      .catch(error => {
+        logger.error(COMPONENT_NAME, 'Error fetching Mapbox route:', error);
+        setRouteError(`Failed to fetch route: ${error.message}`);
+      })
+      .finally(() => setIsRouteLoading(false));
+  }, [locations, mapboxAccessToken]);
+
+  useEffect(() => {
+    if (!map) return;
+    const bounds = L.latLngBounds();
+    let hasPoints = false;
+    locations.forEach(loc => { const pos = getLatLng(loc); if (pos) { bounds.extend(pos); hasPoints = true; } });
+    if (routeCoordinates.length > 0) { routeCoordinates.forEach(coord => bounds.extend(coord)); hasPoints = true; }
+    if (hasPoints && bounds.isValid()) { map.fitBounds(bounds, { padding: [50, 50] }); }
+    else if (locations.length === 1) { const pos = getLatLng(locations[0]); if (pos) map.setView(pos, 13); }
+  }, [locations, routeCoordinates, map]);
+
+  return (
+    <>
+      {isRouteLoading && <div className="route-loading" style={{ position: 'absolute', top: 10, left: 10, background: 'white', padding: '5px', zIndex: 1000 }}>Calculating route...</div>}
+      {routeError && <div className="route-error" style={{ position: 'absolute', top: 10, left: 10, background: 'rgba(255,0,0,0.7)', color: 'white', padding: '5px', zIndex: 1000 }}>Error: {routeError}</div>}
+      {routeCoordinates.length > 0 && (
+        <Polyline
+          pathOptions={{ color: '#007bff', weight: 5, opacity: 0.8 }}
+          positions={routeCoordinates}
+        />
+      )}
+    </>
+  );
+}
+
+function TripMapWrapper({ locations = [], mapboxAccessToken }) {
+  const [center, setCenter] = useState([51.505, -0.09]);
   const [zoom, setZoom] = useState(4);
 
-  // Calculate center based on locations if available
   useEffect(() => {
     if (locations && locations.length > 0) {
-      try {
-        // Find a valid location to center on
-        const validLocation = locations.find(loc => {
-          return (loc.latitude !== undefined && loc.longitude !== undefined) || 
-                 (loc.coordinates && loc.coordinates.length === 2);
-        });
-        
-        if (validLocation) {
-          let lat, lng;
-          
-          if (validLocation.latitude !== undefined && validLocation.longitude !== undefined) {
-            lat = validLocation.latitude;
-            lng = validLocation.longitude;
-          } else if (validLocation.coordinates) {
-            // Assume Mapbox format [longitude, latitude]
-            lat = validLocation.coordinates[1];
-            lng = validLocation.coordinates[0];
-          }
-          
-          if (lat !== undefined && lng !== undefined) {
-            setCenter([lat, lng]);
-            setZoom(10);
-          }
-        }
-      } catch (error) {
-        console.error("Error setting map center:", error);
+      const firstValid = locations.map(getLatLng).find(pos => pos !== null);
+      if (firstValid) {
+        setCenter(firstValid);
+        setZoom(10);
       }
+    } else {
+      setCenter([51.505, -0.09]);
+      setZoom(4);
     }
   }, [locations]);
 
   return (
-    <MapContainer 
-      center={center} 
-      zoom={zoom} 
+    <MapContainer
+      center={center}
+      zoom={zoom}
       style={{ height: '100%', width: '100%' }}
+      scrollWheelZoom={true}
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &amp; <a href="https://www.mapbox.com/">Mapbox</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      
-      {/* Add bounds handler */}
-      <MapBoundsHandler locations={locations} />
-      
-      {/* Display all location markers */}
-      {locations && locations.length > 0 && locations.map((location, index) => (
-        <Marker key={location.location_id || `location-${index}`} location={location} />
-      ))}
-      
-      <LocationMarker />
+
+      {locations.map((location, index) => {
+        const position = getLatLng(location);
+        return position ? <Marker key={location.location_id || `location-${index}`} location={location} /> : null;
+      })}
+
+      <ManualRouteLayer locations={locations} mapboxAccessToken={mapboxAccessToken} />
     </MapContainer>
   );
 }
 
-export default TripMap;
+export default TripMapWrapper;
