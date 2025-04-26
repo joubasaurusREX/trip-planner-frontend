@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker as LeafletMarker, Popup, useMap, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import icon from 'leaflet/dist/images/marker-icon.png';
+import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import './TripMap.css';
 import logger from '../../utils/logger';
@@ -10,12 +10,35 @@ import polylineUtil from '@mapbox/polyline';
 
 // Fix default icon issue
 let DefaultIcon = L.icon({
-  iconUrl: icon,
+  iconUrl: iconUrl,
   shadowUrl: iconShadow,
   iconSize: [25, 41],
   iconAnchor: [12, 41]
 });
-L.Marker.prototype.options.icon = DefaultIcon;
+
+// --- Function to create numbered Pin DivIcons ---
+const createNumberedIcon = (number, colorClass = 'icon-default') => {
+  return L.divIcon({
+    // Add 'map-pin' class for general pin styling
+    // Keep colorClass for specific color
+    className: `map-pin numbered-icon ${colorClass}`,
+    // HTML structure for pin shape (head + tail)
+    html: `
+      <div class="pin-head">
+        <span class="number">${number}</span>
+      </div>
+      <div class="pin-tail"></div>
+    `,
+    // Adjust iconSize to roughly contain the pin shape
+    // Width can be smaller, height needs to accommodate head + tail
+    iconSize: [30, 42], // Example size, adjust as needed
+    // Anchor point should be the tip of the pin's tail (bottom center)
+    iconAnchor: [15, 42], // X = half of width, Y = full height
+    // Popup anchor relative to iconAnchor (usually above the pin head)
+    popupAnchor: [0, -38] // Adjust Y based on pin head height
+  });
+};
+// --- End Icon Function ---
 
 function LocationMarker() {
   const [position, setPosition] = useState(null);
@@ -38,8 +61,9 @@ function LocationMarker() {
   );
 }
 
-const Marker = ({ location }) => {
-  console.log("Rendering marker for location:", location);
+// Updated Marker Component
+const Marker = ({ location, index, totalLocations }) => {
+  console.log("Rendering marker for location:", location, "Index:", index, "Total:", totalLocations);
   
   if (!location || 
       (!location.coordinates && (location.latitude === undefined || location.longitude === undefined))) {
@@ -56,11 +80,22 @@ const Marker = ({ location }) => {
   
   console.log("Marker position:", position);
 
+  // Determine icon color class
+  let iconColorClass = 'icon-default';
+  if (index === 0) {
+    iconColorClass = 'icon-red'; // First marker
+  } else if (totalLocations > 1 && index === totalLocations - 1) {
+    iconColorClass = 'icon-green'; // Last marker (only if more than one)
+  }
+
+  // Create the specific icon for this marker
+  const markerIcon = createNumberedIcon(index + 1, iconColorClass);
+
   return (
-    <LeafletMarker position={position}>
+    <LeafletMarker position={position} icon={markerIcon}>
       <Popup>
         <div>
-          <h3>{location.address || location.place_name || "Unnamed Location"}</h3>
+          <h3>{index + 1}. {location.address || location.place_name || "Unnamed Location"}</h3>
           {location.city && <p>City: {location.city}</p>}
           {location.country && <p>Country: {location.country}</p>}
         </div>
@@ -139,6 +174,7 @@ function ManualRouteLayer({ locations, mapboxAccessToken }) {
   );
 }
 
+// Updated TripMapWrapper
 function TripMapWrapper({ locations = [], mapboxAccessToken }) {
   const [center, setCenter] = useState([51.505, -0.09]);
   const [zoom, setZoom] = useState(4);
@@ -170,7 +206,14 @@ function TripMapWrapper({ locations = [], mapboxAccessToken }) {
 
       {locations.map((location, index) => {
         const position = getLatLng(location);
-        return position ? <Marker key={location.location_id || `location-${index}`} location={location} /> : null;
+        return position ? (
+          <Marker
+            key={location.location_id || `location-${index}`}
+            location={location}
+            index={index}
+            totalLocations={locations.length}
+          />
+        ) : null;
       })}
 
       <ManualRouteLayer locations={locations} mapboxAccessToken={mapboxAccessToken} />
