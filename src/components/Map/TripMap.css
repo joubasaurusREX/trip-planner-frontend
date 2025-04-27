@@ -55,3 +55,88 @@
   overflow: hidden;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
+
+/* --- New Map Pin Styles --- */
+
+/* Base container for the pin (uses L.divIcon's className) */
+.map-pin {
+  position: relative; /* Needed for absolute positioning of tail */
+  /* background: transparent; */ /* divIcon background is transparent */
+  /* border: none; */ /* Remove default divIcon border if any */
+  width: 30px; /* Match iconSize[0] */
+  height: 42px; /* Match iconSize[1] */
+}
+
+/* The main round part of the pin */
+.pin-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px; /* Match iconSize[0] */
+  height: 30px; /* Height of the round part */
+  border-radius: 50% 50% 50% 0; /* Tear drop top shape */
+  transform: rotate(-45deg); /* Rotate to make it look like a pin */
+  background-color: #007bff; /* Default color, will be overridden */
+  text-align: center;
+  line-height: 30px; /* Vertically center text */
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  border: 1px solid white; /* Optional border */
+}
+
+/* The number inside the pin head */
+.pin-head .number {
+  display: inline-block;
+  transform: rotate(45deg); /* Counter-rotate the number */
+  /* line-height: 30px; */ /* Inherited should work */
+  vertical-align: middle; /* Helps centering */
+}
+
+/* The tail pointing down (optional, can be part of head shape) */
+/* This approach uses a pseudo-element on the main container */
+/* Alternatively, style the .pin-tail div if you prefer */
+.map-pin::after {
+  content: '';
+  position: absolute;
+  bottom: 0px; /* Position at the very bottom */
+  left: 50%; /* Center horizontally */
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent; /* Adjust size for tail width */
+  border-right: 8px solid transparent; /* Adjust size for tail width */
+  border-top: 12px solid #007bff; /* Tail color (matches default) and height */
+  /* This pseudo-element's color needs to change too */
+}
+
+/* --- Color Modifiers --- */
+/* Apply background color to the head */
+.map-pin.icon-red .pin-head {
+  background-color: #d9534f; /* Red */
+}
+.map-pin.icon-green .pin-head {
+  background-color: #5cb85c; /* Green */
+}
+.map-pin.icon-default .pin-head {
+  background-color: #007bff; /* Blue */
+}
+
+/* Apply border color to the tail (pseudo-element) */
+.map-pin.icon-red::after {
+  border-top-color: white; /* Red */
+}
+.map-pin.icon-green::after {
+  border-top-color: white; /* Green */
+}
+.map-pin.icon-default::after {
+  border-top-color: white; /* Blue */
+}
+
+/* Optional: Adjust popup offset if needed */
+.leaflet-popup-content-wrapper {
+  /* Add styles if popup alignment needs tweaking with new icon anchor */
+  /* Example: */
+  /* margin-bottom: 5px; */
+}
