@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-// Import Droppable from react-beautiful-dnd is no longer needed directly here
 import { DragDropContext, Draggable } from 'react-beautiful-dnd';
-// Import the wrapper
 import { StrictModeDroppable } from '../StrictModeDroppable/StrictModeDroppable';
 import AddLocationModal from '../AddLocationModal/AddLocationModal';
-import './LocationsList.css';
+import { Button } from '@/components/ui/button';
+import { Trash2, Plus, GripVertical } from 'lucide-react';
 import logger from '../../utils/logger';
 
 const COMPONENT_NAME = 'LocationsList';
@@ -65,15 +64,13 @@ function LocationsList({ locations = [], onLocationDelete, onAddLocation, onLoca
   };
 
   return (
-    <div className="locations-list-container">
-      <div className="locations-header">
-        <h3>Destinations</h3>
-        <button
-          className="add-location-button"
-          onClick={() => setIsModalOpen(true)}
-        >
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold">Destinations</h3>
+        <Button size="sm" onClick={() => setIsModalOpen(true)}>
+          <Plus className="mr-2 h-4 w-4" />
           Add Location
-        </button>
+        </Button>
       </div>
 
       <DragDropContext onDragEnd={onDragEnd}>
@@ -83,7 +80,7 @@ function LocationsList({ locations = [], onLocationDelete, onAddLocation, onLoca
             <ul
               {...provided.droppableProps}
               ref={provided.innerRef}
-              className={`locations-list ${snapshot.isDraggingOver ? 'dragging-over' : ''}`}
+              className={`rounded-lg border bg-card transition-colors ${snapshot.isDraggingOver ? 'border-primary/50' : ''}`}
             >
               {locations && locations.length > 0 ? (
                 locations.map((location, index) => (
@@ -98,32 +95,33 @@ function LocationsList({ locations = [], onLocationDelete, onAddLocation, onLoca
                       <li
                         ref={provided.innerRef}
                         {...provided.draggableProps}
-                        {...provided.dragHandleProps}
-                        className={`location-item ${snapshot.isDragging ? 'dragging' : ''}`}
-                        style={{
-                          ...provided.draggableProps.style,
-                        }}
+                        className={`flex items-center gap-3 p-3 border-b last:border-0 ${snapshot.isDragging ? 'shadow-md bg-background rounded-lg' : ''}`}
+                        style={{ ...provided.draggableProps.style }}
                       >
-                        <div className="location-info">
-                          <span className="location-number">{index + 1}</span>
-                          <div className="location-details">
-                            <h4>{location.address || location.place_name || 'Unnamed Location'}</h4>
-                          </div>
+                        <span {...provided.dragHandleProps} className="text-muted-foreground cursor-grab">
+                          <GripVertical className="h-4 w-4" />
+                        </span>
+                        <span className="text-xs font-medium text-muted-foreground w-5 text-center">{index + 1}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium truncate">
+                            {location.address || location.place_name || 'Unnamed Location'}
+                          </p>
                         </div>
-                        <button
-                          className="delete-button"
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
                           onClick={() => handleDelete(location, index)}
-                          title="Remove location"
+                          className="text-muted-foreground hover:text-destructive shrink-0"
                         >
-                          ✕
-                        </button>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
                       </li>
                     )}
                   </Draggable>
                 ))
               ) : (
                  !snapshot.isDraggingOver && (
-                    <div className="no-locations">
+                    <div className="p-6 text-center text-sm text-muted-foreground">
                       <p>No destinations added yet.</p>
                       <p>Click "Add Location" to start building your trip.</p>
                     </div>

@@ -19,7 +19,7 @@ const AddLocationModal = ({ isOpen, onClose, onAddLocation }) => {
   const [countrySearch, setCountrySearch] = useState('');
   const [selectedCountry, setSelectedCountry] = useState(null);
 
-  const MAPBOX_ACCESS_TOKEN = process.env.REACT_APP_MAPBOX_TOKEN;
+  const MAPBOX_ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
   // Function to reset all form state
   const resetForm = () => {

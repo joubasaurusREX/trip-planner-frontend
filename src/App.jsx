@@ -16,20 +16,19 @@ import AuthCallback from './components/AuthCallback/AuthCallback';
 import { MapProvider } from './contexts/MapContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { authService } from './services/authService';
-import './App.css';
 
 function AppLayout() {
   const { pathname } = useLocation();
   const isEditTripPage = pathname.includes('/edit-trip/');
 
   return (
-    <>
+    <div className={`flex flex-col ${isEditTripPage ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
       <Navbar />
-      <main className={`main-content ${isEditTripPage ? 'edit-trip-main' : ''}`}>
+      <main className={`flex-1 ${isEditTripPage ? 'flex flex-col overflow-hidden' : ''}`}>
         <Outlet />
       </main>
-      <Footer />
-    </>
+      {!isEditTripPage && <Footer />}
+    </div>
   );
 }
 
@@ -38,8 +37,7 @@ function App() {
     <AuthProvider authService={authService}>
       <MapProvider>
         <BrowserRouter>
-          <div className="App">
-            <Routes>
+          <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
@@ -56,7 +54,6 @@ function App() {
             </Routes>
             <Analytics />
             <SpeedInsights />
-          </div>
         </BrowserRouter>
       </MapProvider>
     </AuthProvider>

@@ -46,7 +46,7 @@ function TabNavigation({ activeTab, onTabChange }) {
 
 // Trip Destinations Tab
 function TripDestinationsTab({ locations, onLocationDelete, onAddLocation, onLocationsReorder }) {
-  const mapboxToken = process.env.REACT_APP_MAPBOX_TOKEN;
+  const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
   return (
     <>

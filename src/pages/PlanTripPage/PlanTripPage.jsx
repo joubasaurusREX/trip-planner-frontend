@@ -4,7 +4,7 @@ import { createTrip, shareTrip } from '../../services/tripService';
 import TripForm from '../../components/TripForm/TripForm';
 import SharedUsers from '../../components/SharedUsers/SharedUsers';
 import TripMap from '../../components/Map/TripMap';
-import './PlanTripPage.css';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 function PlanTripPage() {
   const navigate = useNavigate();
@@ -67,27 +67,32 @@ function PlanTripPage() {
   };
 
   return (
-    <div className="plan-trip-page">
-      <h1>Plan Your Trip</h1>
-      <div className="trip-form-container">
-        {error && <div className="error-message">{error}</div>}
-        <TripForm
-          tripData={formData}
-          onChange={handleChange}
-          onSubmit={handleSubmit}
-          onCancel={() => navigate('/')}
-          submitLabel={loading ? 'Creating Trip...' : 'Create Trip'}
-        />
-        <SharedUsers
-          sharedUsers={sharedUsers}
-          onAddUser={handleAddUser}
-          onRemoveUser={handleRemoveUser}
-        />
-      </div>
-      <TripMap 
-        locations={locations}
-        onLocationAdd={handleLocationAdd}
-      />
+    <div className="max-w-2xl mx-auto px-4 py-10">
+      <h1 className="text-3xl font-bold mb-8 text-center">Plan Your Trip</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle>Trip Details</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {error && (
+            <div className="bg-destructive/10 text-destructive text-sm px-4 py-3 rounded-lg">
+              {error}
+            </div>
+          )}
+          <TripForm
+            tripData={formData}
+            onChange={handleChange}
+            onSubmit={handleSubmit}
+            onCancel={() => navigate('/')}
+            submitLabel={loading ? 'Creating Trip…' : 'Create Trip'}
+          />
+          <SharedUsers
+            sharedUsers={sharedUsers}
+            onAddUser={handleAddUser}
+            onRemoveUser={handleRemoveUser}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }
