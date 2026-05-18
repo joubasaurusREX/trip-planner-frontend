@@ -1,18 +1,15 @@
 import React from 'react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
-export const DateInputs = ({
-  arrivalDate,
-  departureDate,
-  setArrivalDate,
-  setDepartureDate
-}) => {
+export const DateInputs = ({ arrivalDate, departureDate, setArrivalDate, setDepartureDate }) => {
   const today = new Date().toISOString().split('T')[0];
 
   return (
     <>
-      <div className="form-group">
-        <label htmlFor="arrival-date">Arrival Date</label>
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="arrival-date">Arrival Date</Label>
+        <Input
           id="arrival-date"
           type="date"
           min={today}
@@ -25,10 +22,9 @@ export const DateInputs = ({
           }}
         />
       </div>
-      
-      <div className="form-group">
-        <label htmlFor="departure-date">Departure Date</label>
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="departure-date">Departure Date</Label>
+        <Input
           id="departure-date"
           type="date"
           min={arrivalDate || today}

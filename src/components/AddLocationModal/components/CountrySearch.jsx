@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export const CountrySearch = ({
   countrySearch,
@@ -6,43 +8,35 @@ export const CountrySearch = ({
   selectedCountry,
   setSelectedCountry,
   onCountrySelect,
-  MAPBOX_ACCESS_TOKEN
+  MAPBOX_ACCESS_TOKEN,
 }) => {
-  const [countrySuggestions, setCountrySuggestions] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectionMade, setSelectionMade] = useState(false); // Track when selection is made
-  const countryInputRef = useRef(null);
-  const countrySuggestionsRef = useRef(null);
-  
-  // Fetch country suggestions based on search input
-  useEffect(() => {
-    // Skip API call if a selection was just made
-    if (selectionMade) {
-      return;
-    }
+  const [selectionMade, setSelectionMade] = useState(false);
+  const containerRef = useRef(null);
 
-    const fetchCountrySuggestions = async () => {
+  useEffect(() => {
+    if (selectionMade) return;
+
+    const fetchCountries = async () => {
       if (!countrySearch || countrySearch.length < 2) {
-        setCountrySuggestions([]);
+        setSuggestions([]);
         return;
       }
-
       setIsLoading(true);
       try {
-        const response = await fetch(
-          `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(countrySearch)}.json?` + 
-          new URLSearchParams({
-            access_token: MAPBOX_ACCESS_TOKEN,
-            types: 'country',
-            limit: 5,
-            language: 'en'
-          })
+        const params = new URLSearchParams({
+          access_token: MAPBOX_ACCESS_TOKEN,
+          types: 'country',
+          limit: 5,
+          language: 'en',
+        });
+        const res = await fetch(
+          `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(countrySearch)}.json?${params}`
         );
-
-        if (!response.ok) throw new Error('Failed to fetch countries');
-        
-        const data = await response.json();
-        setCountrySuggestions(data.features || []);
+        if (!res.ok) throw new Error('Failed to fetch countries');
+        const data = await res.json();
+        setSuggestions(data.features || []);
       } catch (err) {
         console.error('Error fetching countries:', err);
       } finally {
@@ -50,88 +44,60 @@ export const CountrySearch = ({
       }
     };
 
-    const timeoutId = setTimeout(fetchCountrySuggestions, 300);
-    return () => clearTimeout(timeoutId);
+    const timeout = setTimeout(fetchCountries, 300);
+    return () => clearTimeout(timeout);
   }, [countrySearch, MAPBOX_ACCESS_TOKEN, selectionMade]);
-  
-  // Handle clicks outside to close suggestions
+
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (countrySuggestionsRef.current && !countrySuggestionsRef.current.contains(event.target) &&
-          countryInputRef.current && !countryInputRef.current.contains(event.target)) {
-        setCountrySuggestions([]);
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setSuggestions([]);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Handler for country selection that closes the suggestions
-  const handleCountrySelection = (suggestion) => {
+  const handleSelect = (suggestion) => {
     onCountrySelect(suggestion);
-    setCountrySuggestions([]);
-    setSelectionMade(true); // Indicate a selection was made
-    
-    // Force focus away from the input to prevent re-opening
-    if (countryInputRef.current) {
-      countryInputRef.current.blur();
-    }
+    setSuggestions([]);
+    setSelectionMade(true);
   };
-  
-  // Reset selectionMade flag when user starts typing again
-  const handleInputChange = (e) => {
-    const value = e.target.value;
-    setCountrySearch(value);
+
+  const handleChange = (e) => {
+    setCountrySearch(e.target.value);
     setSelectedCountry(null);
-    if (selectionMade) {
-      setSelectionMade(false);
-    }
+    if (selectionMade) setSelectionMade(false);
   };
-  
-  // Clear suggestions when clicking directly into the input field after a selection
-  const handleInputFocus = () => {
-    if (selectedCountry) {
-      setCountrySuggestions([]);
-    }
-  };
-  
+
   return (
-    <div className="form-group">
-      <label htmlFor="country">Country</label>
-      <div className="location-search">
-        <input
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor="country">
+        Country{' '}
+        <span className="text-xs text-muted-foreground">(optional — narrows location search)</span>
+      </Label>
+      <div ref={containerRef} className="relative">
+        <Input
           id="country"
-          ref={countryInputRef}
           type="text"
           placeholder="Search for a country"
           value={countrySearch}
-          onChange={handleInputChange}
-          onFocus={handleInputFocus}
+          onChange={handleChange}
           autoComplete="off"
-          onBlur={() => {
-            // Add a delay to allow click events on suggestions to fire first
-            setTimeout(() => {
-              if (!selectionMade) {
-                setCountrySuggestions([]);
-              }
-            }, 200);
-          }}
         />
-        {isLoading && <div className="search-loader"></div>}
-        
-        {countrySuggestions.length > 0 && !selectionMade && (
-          <ul 
-            className="suggestions-list" 
-            ref={countrySuggestionsRef}
-          >
-            {countrySuggestions.map((suggestion) => (
+        {isLoading && (
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 size-4 rounded-full border-2 border-muted border-t-foreground animate-spin" />
+        )}
+        {suggestions.length > 0 && !selectionMade && (
+          <ul className="absolute top-full left-0 right-0 z-50 mt-1 bg-white dark:bg-zinc-900 border rounded-md shadow-md max-h-48 overflow-y-auto">
+            {suggestions.map((s) => (
               <li
-                key={suggestion.id}
-                onClick={() => handleCountrySelection(suggestion)}
+                key={s.id}
+                className="px-3 py-2 text-sm cursor-pointer hover:bg-accent"
                 onMouseDown={(e) => e.preventDefault()}
+                onClick={() => handleSelect(s)}
               >
-                {suggestion.place_name}
+                {s.place_name}
               </li>
             ))}
           </ul>

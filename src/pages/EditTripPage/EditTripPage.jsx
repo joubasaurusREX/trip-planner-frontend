@@ -1,216 +1,135 @@
-import React, { useState, useEffect } from 'react'; // Import useEffect
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { useTripEditor } from '../../hooks/useTripEditor';
 import TripMap from '../../components/Map/TripMap';
 import LocationsList from '../../components/LocationsList/LocationsList';
 import TripForm from '../../components/TripForm/TripForm';
-import './EditTripPage.css';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
-// Trip Header component
-function TripHeader({ tripName, startDate, endDate, onBackClick }) {
-  return (
-    <div className="trip-header">
-      <div className="trip-info">
-        <h2>{tripName}</h2>
-        <span>•</span>
-        <span>{new Date(startDate).toLocaleDateString()}</span>
-        <span>-</span>
-        <span>{new Date(endDate).toLocaleDateString()}</span>
-      </div>
-      <button onClick={onBackClick} className="back-button">
-        Back to Trips
-      </button>
-    </div>
-  );
-}
-
-// Tab navigation component
-function TabNavigation({ activeTab, onTabChange }) {
-  return (
-    <div className="tabs">
-      <button 
-        className={`tab ${activeTab === 'destinations' ? 'active' : ''}`}
-        onClick={() => onTabChange('destinations')}
-      >
-        Destinations
-      </button>
-      <button 
-        className={`tab ${activeTab === 'details' ? 'active' : ''}`}
-        onClick={() => onTabChange('details')}
-      >
-        Trip Details
-      </button>
-    </div>
-  );
-}
-
-// Trip Destinations Tab
-function TripDestinationsTab({ locations, onLocationDelete, onAddLocation, onLocationsReorder }) {
-  const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
-
-  return (
-    <>
-      <div className="trip-sidebar">
-        <LocationsList
-          locations={locations}
-          onLocationDelete={onLocationDelete}
-          onAddLocation={onAddLocation}
-          onLocationsReorder={onLocationsReorder}
-        />
-      </div>
-      <div className="map-container"> {/* Ensure container has height */}
-        <TripMap locations={locations} mapboxAccessToken={mapboxToken} />
-      </div>
-    </>
-  );
-}
-
-// Trip Details Tab
-function TripDetailsTab({ tripData, onChange, onSubmit, onCancel }) {
-  return (
-    <TripForm
-      tripData={tripData}
-      onChange={onChange}
-      onSubmit={onSubmit}
-      onCancel={onCancel}
-    />
-  );
-}
-
-// Main EditTripPage component
 function EditTripPage() {
   const { tripId } = useParams();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('destinations');
+  const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
-  // Get data and actions from the hook, but NOT setLocations
   const {
     loading: hookLoading,
     error: hookError,
     tripData,
-    locations: initialLocations, // Get initial locations from hook
+    locations: initialLocations,
     handleTripFormChange,
     handleSaveTrip,
-    handleAddLocation: hookHandleAddLocation,     // Rename hook functions slightly
-    handleDeleteLocation: hookHandleDeleteLocation
+    handleAddLocation: hookHandleAddLocation,
+    handleDeleteLocation: hookHandleDeleteLocation,
   } = useTripEditor(tripId);
 
-  // Manage locations state locally within EditTripPage
   const [locations, setLocations] = useState([]);
-  const [loading, setLoading] = useState(true); // Combine loading states
-  const [error, setError] = useState(null);     // Combine error states
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Effect to initialize local state when hook data loads/changes
-  useEffect(() => {
-    setLoading(hookLoading); // Update local loading based on hook
-  }, [hookLoading]);
+  useEffect(() => { setLoading(hookLoading); }, [hookLoading]);
+  useEffect(() => { setError(hookError); }, [hookError]);
 
   useEffect(() => {
-    setError(hookError); // Update local error based on hook
-  }, [hookError]);
-
-  useEffect(() => {
-    // Set local locations state only once when initialLocations are loaded
     if (initialLocations && initialLocations.length > 0 && locations.length === 0) {
-       setLocations(initialLocations);
+      setLocations(initialLocations);
+    } else if (!hookLoading && initialLocations && initialLocations.length === 0 && locations.length > 0) {
+      setLocations([]);
     }
-    // If initialLocations becomes empty after having data (e.g., error), reset local state
-    else if (!hookLoading && initialLocations && initialLocations.length === 0 && locations.length > 0) {
-       setLocations([]);
-    }
-    // Avoid resetting if initialLocations is just temporarily null/undefined during loading
   }, [initialLocations, locations.length, hookLoading]);
 
-  console.log("EditTripPage rendering with locations:", locations); // Log 3
-
-  // --- Local Handlers that update local state AND call hook actions ---
-
   const handleAddLocation = async (locationData) => {
-    // Call the hook's add logic (which might save to DB)
     const result = await hookHandleAddLocation(locationData);
-    // Update local state (optimistically or based on result)
-    // Assuming hookHandleAddLocation doesn't update state itself now
-    if (result) { // Check if hook action was successful if it returns status
-       setLocations(current => [...current, locationData]); // Or use result if it returns the saved location with ID
-    }
+    if (result) setLocations(prev => [...prev, locationData]);
   };
 
   const handleDeleteLocation = async (locationToDelete) => {
-    // Call the hook's delete logic
     const result = await hookHandleDeleteLocation(locationToDelete);
-     // Update local state
-    if (result) {
-       setLocations(current => current.filter(loc => loc.location_id !== locationToDelete.location_id));
-    }
+    if (result) setLocations(prev => prev.filter(loc => loc.location_id !== locationToDelete.location_id));
   };
 
-  // Handle locations reorder - This now uses the local setLocations
-  const handleLocationsReorder = (reorderedLocations) => {
-    console.log("handleLocationsReorder called with:", reorderedLocations); // Log 1
-    setLocations(reorderedLocations); // <<<=== Use the local state setter
-    console.log("Local setLocations called successfully."); // Log 2
-    // Optionally: Mark trip as needing save if order matters in DB
-  };
+  const handleLocationsReorder = (reordered) => setLocations(reordered);
 
-  // Handle trip form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     const success = await handleSaveTrip();
-    if (success) {
-      navigate('/my-trips');
-    }
+    if (success) navigate('/my-trips');
   };
 
-  // Handle location deletion with confirmation
   const handleLocationDelete = (location) => {
-    const confirmDelete = window.confirm(
-      `Are you sure you want to remove ${location.address || location.place_name || 'this location'}?`
-    );
-    
-    if (confirmDelete) {
-      handleDeleteLocation(location).catch(err => {
-        alert('Failed to delete location: ' + err.message);
-      });
+    if (window.confirm(`Remove ${location.address || location.place_name || 'this location'}?`)) {
+      handleDeleteLocation(location).catch(err => alert('Failed to delete: ' + err.message));
     }
   };
 
-  // Use combined loading/error states
-  if (loading) return <div className="loading-container">Loading trip details...</div>;
-  if (error) return <div className="error-container">Error: {error}</div>;
+  if (loading) return (
+    <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+      Loading trip details…
+    </div>
+  );
+  if (error) return (
+    <div className="flex items-center justify-center h-full text-destructive text-sm">
+      Error: {error}
+    </div>
+  );
 
   return (
-    <div className="edit-trip-page">
-      <TripHeader 
-        tripName={tripData.trip_name}
-        startDate={tripData.start_date}
-        endDate={tripData.end_date}
-        onBackClick={() => navigate('/my-trips')}
-      />
+    <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-4 py-2 border-b bg-background shrink-0">
+        <Button variant="ghost" size="sm" onClick={() => navigate('/my-trips')}>
+          <ArrowLeft className="size-4" />
+          Back to Trips
+        </Button>
+        <div className="h-4 w-px bg-border" />
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span className="font-semibold text-foreground">{tripData.trip_name}</span>
+          <span>•</span>
+          <span>{new Date(tripData.start_date).toLocaleDateString()}</span>
+          <span>–</span>
+          <span>{new Date(tripData.end_date).toLocaleDateString()}</span>
+        </div>
+      </div>
 
-      <TabNavigation 
-        activeTab={activeTab} 
-        onTabChange={setActiveTab} 
-      />
-
-      <div className="tab-content-container">
-        <div className={`tab-content ${activeTab === 'destinations' ? 'active' : ''}`}>
-          <TripDestinationsTab
-            locations={locations} // Pass local locations state
-            onLocationDelete={handleDeleteLocation} // Pass local delete handler
-            onAddLocation={handleAddLocation}     // Pass local add handler
-            onLocationsReorder={handleLocationsReorder} // Pass local reorder handler
-          />
+      {/* Tabs */}
+      <Tabs defaultValue="destinations" className="flex flex-col flex-1 min-h-0 gap-0">
+        <div className="border-b px-4 shrink-0 bg-background">
+          <TabsList variant="line" className="h-10 rounded-none bg-transparent p-0">
+            <TabsTrigger value="destinations">Destinations</TabsTrigger>
+            <TabsTrigger value="details">Trip Details</TabsTrigger>
+          </TabsList>
         </div>
 
-        {activeTab === 'details' && (
-          <TripDetailsTab
-            tripData={tripData}
-            onChange={handleTripFormChange}
-            onSubmit={handleSubmit}
-            onCancel={() => navigate('/my-trips')}
-          />
-        )}
-      </div>
+        <TabsContent value="destinations" className="flex flex-1 min-h-0 p-0 m-0">
+          <div className="flex flex-col flex-1 min-h-0 lg:flex-row">
+            {/* Sidebar */}
+            <div className="lg:w-96 lg:shrink-0 border-r overflow-y-auto p-4">
+              <LocationsList
+                locations={locations}
+                onLocationDelete={handleLocationDelete}
+                onAddLocation={handleAddLocation}
+                onLocationsReorder={handleLocationsReorder}
+              />
+            </div>
+            {/* Map */}
+            <div className="flex-1 min-h-[300px] lg:min-h-0">
+              <TripMap locations={locations} mapboxAccessToken={mapboxToken} />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="details" className="flex-1 overflow-y-auto p-6">
+          <div className="max-w-lg">
+            <TripForm
+              tripData={tripData}
+              onChange={handleTripFormChange}
+              onSubmit={handleSubmit}
+              onCancel={() => navigate('/my-trips')}
+            />
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
