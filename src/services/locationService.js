@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient';
+import { toDatabaseLocationPayload } from '../utils/locationUtils';
 
 /**
  * Fetches all locations for a trip
@@ -23,33 +24,7 @@ export const getLocations = async (tripId) => {
  * @returns {Promise<Object>} Created location
  */
 export const addLocation = async (tripId, locationData) => {
-  // Extract coordinates
-  let latitude, longitude;
-  
-  if (locationData.coordinates && locationData.coordinates.length === 2) {
-    // Direct coordinates array [longitude, latitude] (Mapbox format)
-    longitude = locationData.coordinates[0];
-    latitude = locationData.coordinates[1];
-  } else if (locationData.geometry && locationData.geometry.coordinates) {
-    // GeoJSON format
-    longitude = locationData.geometry.coordinates[0];
-    latitude = locationData.geometry.coordinates[1];
-  } else {
-    throw new Error("Cannot extract coordinates from location data");
-  }
-  
-  // Create location object to save to database - using the correct column names
-  const newLocation = {
-    trip_id: tripId,
-    location_name: locationData.city || "Unnamed Location",
-    address: locationData.address || locationData.place_name || "Unnamed Location",
-    latitude: latitude,
-    longitude: longitude,
-    order_index: locationData.order_index || 0,
-    arrival_date: locationData.arrival_date || null,
-    departure_date: locationData.departure_date || null,
-    notes: locationData.notes || ""
-  };
+  const newLocation = toDatabaseLocationPayload(tripId, locationData);
   
   const { data, error } = await supabase
     .from('locations')
@@ -57,7 +32,7 @@ export const addLocation = async (tripId, locationData) => {
     .select();
   
   if (error) throw error;
-  if (!data || data.length === 0) throw new Error("Location was saved but no data was returned");
+  if (!data || data.length === 0) throw new Error('Location was saved but no data was returned');
   
   return data[0];
 };

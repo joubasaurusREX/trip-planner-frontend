@@ -54,7 +54,7 @@ function PlanTripPage() {
       
       if (sharedUsers.length > 0) {
         await Promise.all(
-          sharedUsers.map(email => shareTrip(trip.Trip_Id, email))
+          sharedUsers.map(email => shareTrip(trip.trip_id, email))
         );
       }
       
@@ -71,27 +71,18 @@ function PlanTripPage() {
       <h1>Plan Your Trip</h1>
       <div className="trip-form-container">
         {error && <div className="error-message">{error}</div>}
-        <form onSubmit={handleSubmit} className="trip-form">
-          <TripForm 
-            formData={formData}
-            handleChange={handleChange}
-            loading={loading}
-          />
-          
-          <SharedUsers 
-            sharedUsers={sharedUsers}
-            onAddUser={handleAddUser}
-            onRemoveUser={handleRemoveUser}
-          />
-
-          <button 
-            type="submit" 
-            className="submit-button"
-            disabled={loading}
-          >
-            {loading ? 'Creating Trip...' : 'Create Trip'}
-          </button>
-        </form>
+        <TripForm
+          tripData={formData}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+          onCancel={() => navigate('/')}
+          submitLabel={loading ? 'Creating Trip...' : 'Create Trip'}
+        />
+        <SharedUsers
+          sharedUsers={sharedUsers}
+          onAddUser={handleAddUser}
+          onRemoveUser={handleRemoveUser}
+        />
       </div>
       <TripMap 
         locations={locations}

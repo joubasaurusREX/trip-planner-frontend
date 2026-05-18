@@ -15,52 +15,23 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: true, // Important for OAuth callbacks
-    storage: {
-      // Supabase handles persistence internally
-      // You can customize where it stores data if needed
-      getItem: (key) => {
-        const value = localStorage.getItem(key);
-        logger.info(COMPONENT_NAME, `Storage: Retrieved ${key}`, { 
-          hasValue: !!value 
-        });
-        return value;
-      },
-      setItem: (key, value) => {
-        logger.info(COMPONENT_NAME, `Storage: Setting ${key}`);
-        localStorage.setItem(key, value);
-      },
-      removeItem: (key) => {
-        logger.info(COMPONENT_NAME, `Storage: Removing ${key}`);
-        localStorage.removeItem(key);
-      }
-    }
+    detectSessionInUrl: true,
   },
   global: {
-    // Log errors for all Supabase requests
-    fetch: (...args) => {
-      logger.info(COMPONENT_NAME, 'API Request', {
-        url: args[0],
-        method: args[1]?.method || 'GET'
-      });
-      return fetch(...args).then(response => {
+    fetch: (...args) =>
+      fetch(...args).then(response => {
         if (!response.ok) {
           logger.warn(COMPONENT_NAME, 'API Error Response', {
             status: response.status,
             url: response.url,
-          });
-        } else {
-          logger.info(COMPONENT_NAME, 'API Success Response', {
-            status: response.status,
           });
         }
         return response;
       }).catch(error => {
         logger.error(COMPONENT_NAME, 'API Fetch Error', error);
         throw error;
-      });
-    }
-  }
+      }),
+  },
 });
 
 // Log initialization completion
