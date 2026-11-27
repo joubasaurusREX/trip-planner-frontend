@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { MapContainer, TileLayer, Marker as LeafletMarker, Popup, useMap, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -7,6 +7,7 @@ import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import './TripMap.css';
 import logger from '../../utils/logger';
 import polylineUtil from '@mapbox/polyline';
+import FlightPaths, { useFlightRoutes } from './FlightPaths';
 
 // Fix default icon issue
 let DefaultIcon = L.icon({
@@ -115,7 +116,7 @@ const getLatLng = (location) => {
   return null;
 };
 
-function ManualRouteLayer({ locations, mapboxAccessToken }) {
+function ManualRouteLayer({ locations, mapboxAccessToken, extraPoints = [] }) {
   const map = useMap();
   const [routeCoordinates, setRouteCoordinates] = useState([]);
   const [isRouteLoading, setIsRouteLoading] = useState(false);
@@ -150,15 +151,37 @@ function ManualRouteLayer({ locations, mapboxAccessToken }) {
       .finally(() => setIsRouteLoading(false));
   }, [locations, mapboxAccessToken]);
 
-  useEffect(() => {
+  // Zooms the map to show every pin, the driving route and every flight
+  const fitToContent = useCallback(() => {
     if (!map) return;
     const bounds = L.latLngBounds();
     let hasPoints = false;
     locations.forEach(loc => { const pos = getLatLng(loc); if (pos) { bounds.extend(pos); hasPoints = true; } });
     if (routeCoordinates.length > 0) { routeCoordinates.forEach(coord => bounds.extend(coord)); hasPoints = true; }
-    if (hasPoints && bounds.isValid()) { map.fitBounds(bounds, { padding: [50, 50] }); }
+    // Include both ends of every flight so the whole flight path is visible
+    extraPoints.forEach(point => { bounds.extend(point); hasPoints = true; });
+    if (hasPoints && bounds.isValid() && (locations.length > 1 || extraPoints.length > 0)) { map.fitBounds(bounds, { padding: [50, 50] }); }
     else if (locations.length === 1) { const pos = getLatLng(locations[0]); if (pos) map.setView(pos, 13); }
-  }, [locations, routeCoordinates, map]);
+  }, [locations, routeCoordinates, extraPoints, map]);
+
+  useEffect(() => { fitToContent(); }, [fitToContent]);
+
+  // The map can be created inside a hidden tab, where it has no size and
+  // zooms wrongly. Re-measure and refit whenever it is shown or resized.
+  useEffect(() => {
+    if (!map || typeof ResizeObserver === 'undefined') return undefined;
+    const container = map.getContainer();
+    let lastSize = '';
+    const observer = new ResizeObserver(() => {
+      const size = `${container.clientWidth}x${container.clientHeight}`;
+      if (size === lastSize || container.clientWidth === 0) return;
+      lastSize = size;
+      map.invalidateSize();
+      fitToContent();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map, fitToContent]);
 
   return (
     <>
@@ -175,7 +198,12 @@ function ManualRouteLayer({ locations, mapboxAccessToken }) {
 }
 
 // Updated TripMapWrapper
-function TripMapWrapper({ locations = [], mapboxAccessToken }) {
+function TripMapWrapper({ locations = [], mapboxAccessToken, flights = [] }) {
+  const flightRoutes = useFlightRoutes(flights, mapboxAccessToken);
+  const flightPoints = useMemo(
+    () => flightRoutes.flatMap((route) => [route.from, route.to]),
+    [flightRoutes]
+  );
   const [center, setCenter] = useState([51.505, -0.09]);
   const [zoom, setZoom] = useState(4);
 
@@ -216,7 +244,8 @@ function TripMapWrapper({ locations = [], mapboxAccessToken }) {
         ) : null;
       })}
 
-      <ManualRouteLayer locations={locations} mapboxAccessToken={mapboxAccessToken} />
+      <ManualRouteLayer locations={locations} mapboxAccessToken={mapboxAccessToken} extraPoints={flightPoints} />
+      <FlightPaths routes={flightRoutes} />
     </MapContainer>
   );
 }

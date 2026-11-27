@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getUserTrips } from '../../services/tripService';
-import { supabase } from '../../services/supabaseClient';
+import { neon } from '../../services/neonClient';
 import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +15,7 @@ function MyTripsPage() {
   useEffect(() => {
     const fetchTrips = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await neon.auth.getSession();
         if (!session) { navigate('/login'); return; }
         const userTrips = await getUserTrips();
         setTrips(userTrips);
@@ -27,7 +27,7 @@ function MyTripsPage() {
     };
     fetchTrips();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const { data: { subscription } } = neon.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') { setTrips([]); navigate('/login'); }
     });
     return () => subscription?.unsubscribe();

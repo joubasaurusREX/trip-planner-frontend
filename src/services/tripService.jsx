@@ -1,7 +1,7 @@
-import { supabase } from './supabaseClient';
+import { neon } from './neonClient';
 
 const getAuthenticatedUser = async () => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await neon.auth.getUser();
   if (!user) throw new Error('User not authenticated');
   return user;
 };
@@ -9,7 +9,7 @@ const getAuthenticatedUser = async () => {
 export const getUserTrips = async () => {
   await getAuthenticatedUser();
 
-  const { data: trips, error } = await supabase
+  const { data: trips, error } = await neon
     .from('trips')
     .select(`
       *,
@@ -27,7 +27,7 @@ export const getUserTrips = async () => {
 export const createTrip = async (tripData) => {
   const user = await getAuthenticatedUser();
 
-  const { data, error } = await supabase
+  const { data, error } = await neon
     .from('trips')
     .insert([{
       trip_name: tripData.trip_name,
@@ -46,14 +46,14 @@ export const createTrip = async (tripData) => {
 export const shareTrip = async (tripId, userEmail) => {
   await getAuthenticatedUser();
 
-  const { data: users, error: userError } = await supabase
+  const { data: users, error: userError } = await neon
     .rpc('get_user_id_by_email', { email: userEmail });
 
   if (userError || !users || users.length === 0) {
     throw new Error('User not found');
   }
 
-  const { error: sharingError } = await supabase
+  const { error: sharingError } = await neon
     .from('trip_users')
     .insert({ trip_id: tripId, user_id: users[0].id, role: 'viewer' });
 

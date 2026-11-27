@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../services/supabaseClient';
+import { neon } from '../services/neonClient';
 import { getLocations, addLocation, deleteLocation as deleteLocationService } from '../services/locationService';
 import { formatLocationForUi, createTempLocation, validateLocationData } from '../utils/locationUtils';
 
@@ -20,7 +20,7 @@ export function useTripEditor(tripId) {
       console.log("Fetching trip data for ID:", tripId);
 
       // Fetch trip details
-      const { data: tripData, error: tripError } = await supabase
+      const { data: tripData, error: tripError } = await neon
         .from('trips')
         .select('*')
         .eq('trip_id', tripId)
@@ -81,7 +81,7 @@ export function useTripEditor(tripId) {
   const handleSaveTrip = async () => {
     try {
       setError(null);
-      const { error } = await supabase
+      const { error } = await neon
         .from('trips')
         .update({
           trip_name: tripData.trip_name,
@@ -113,7 +113,7 @@ export function useTripEditor(tripId) {
       // Add location to database
       const newLocation = await addLocation(tripId, {
         ...locationData, 
-        order_index: locations.length
+        order_index: locationData.order_index ?? locations.length
       });
       console.log("Location saved successfully with data:", newLocation);
       

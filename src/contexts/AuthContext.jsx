@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { supabase } from '../services/supabaseClient';
+import { neon } from '../services/neonClient';
 import logger from '../utils/logger';
 
 // Create Auth Context
@@ -14,7 +14,7 @@ export const AuthProvider = ({ authService = null, children }) => {
   // Use injected auth service or default to using methods from the existing authService.js
   const auth = authService || {
     loginUser: async (email, password) => {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await neon.auth.signInWithPassword({
         email,
         password,
       });
@@ -27,12 +27,12 @@ export const AuthProvider = ({ authService = null, children }) => {
     },
     
     registerUser: async ({ email, password, name }) => {
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await neon.auth.signUp({
         email,
         password,
         options: {
           data: {
-            display_name: name,
+            displayName: name,
           }
         }
       });
@@ -45,7 +45,7 @@ export const AuthProvider = ({ authService = null, children }) => {
     },
     
     logoutUser: async () => {
-      const { error } = await supabase.auth.signOut();
+      const { error } = await neon.auth.signOut();
       
       if (error) {
         throw new Error(error.message || 'Logout failed');
@@ -55,18 +55,18 @@ export const AuthProvider = ({ authService = null, children }) => {
     },
     
     getCurrentUser: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await neon.auth.getSession();
       
       if (!session) {
         return null;
       }
       
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await neon.auth.getUser();
       return user;
     },
     
     updateUserProfile: async (userData) => {
-      const { data, error } = await supabase.auth.updateUser({
+      const { data, error } = await neon.auth.updateUser({
         data: userData
       });
       
@@ -78,7 +78,7 @@ export const AuthProvider = ({ authService = null, children }) => {
     },
 
     signInWithOAuth: async (provider, options = {}) => {
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await neon.auth.signInWithOAuth({
         provider,
         options
       });
@@ -94,16 +94,14 @@ export const AuthProvider = ({ authService = null, children }) => {
   // Initialize auth and set up listener
   useEffect(() => {
     // Set up auth state listener
-    const { data: authListener } = supabase.auth.onAuthStateChange(
+    const { data: authListener } = neon.auth.onAuthStateChange(
       async (event, session) => {
         logger.info(COMPONENT_NAME, 'Auth state changed', { event });
         
         if (event === 'SIGNED_IN' && session) {
           setUser(session.user);
-          // No need to manually store tokens, Supabase handles it
         } else if (event === 'SIGNED_OUT') {
           setUser(null);
-          // No need to manually clear tokens
         }
         setLoading(false);
       }
@@ -111,7 +109,7 @@ export const AuthProvider = ({ authService = null, children }) => {
 
     // Initial session check
     const checkSession = async () => {
-      const { data } = await supabase.auth.getSession();
+      const { data } = await neon.auth.getSession();
       if (data.session) {
         setUser(data.session.user);
       }
@@ -162,8 +160,6 @@ export const AuthProvider = ({ authService = null, children }) => {
       setLoading(true);
       await auth.logoutUser();
       setUser(null);
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
       return true;
     } catch (error) {
       throw error;

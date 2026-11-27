@@ -4,15 +4,16 @@
   "main": "index.js",
   "scripts": {
     "start": "node app.js",
-    "test": "jest"
+    "test": "jest --passWithNoTests",
+    "db:schema": "node scripts/apply-schema.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.46.1",
+    "@neondatabase/serverless": "^1.2.1",
     "api": "file:",
+    "cors": "^2.8.6",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
-    "swagger-autogen": "^2.23.7",
-    "swagger-ui-express": "^5.0.1"
+    "jose": "^6.2.18"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.15.0",

@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient';
+import { neon } from './neonClient';
 import { toDatabaseLocationPayload } from '../utils/locationUtils';
 
 /**
@@ -7,7 +7,7 @@ import { toDatabaseLocationPayload } from '../utils/locationUtils';
  * @returns {Promise<Array>} Array of locations
  */
 export const getLocations = async (tripId) => {
-  const { data, error } = await supabase
+  const { data, error } = await neon
     .from('locations')
     .select('*')
     .eq('trip_id', tripId)
@@ -26,7 +26,7 @@ export const getLocations = async (tripId) => {
 export const addLocation = async (tripId, locationData) => {
   const newLocation = toDatabaseLocationPayload(tripId, locationData);
   
-  const { data, error } = await supabase
+  const { data, error } = await neon
     .from('locations')
     .insert(newLocation)
     .select();
@@ -43,7 +43,7 @@ export const addLocation = async (tripId, locationData) => {
  * @returns {Promise<void>}
  */
 export const deleteLocation = async (locationId) => {
-  const { error } = await supabase
+  const { error } = await neon
     .from('locations')
     .delete()
     .eq('location_id', locationId);
@@ -58,7 +58,7 @@ export const deleteLocation = async (locationId) => {
  * @returns {Promise<void>}
  */
 export const updateLocationOrder = async (locationId, orderIndex) => {
-  const { error } = await supabase
+  const { error } = await neon
     .from('locations')
     .update({ order_index: orderIndex })
     .eq('location_id', locationId);

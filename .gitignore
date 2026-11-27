@@ -92,6 +92,3 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 
-# Supabase
-/supabase/.branches
-/supabase/.temp
